@@ -34,3 +34,16 @@ jobs:
           trap 'kill "$SERVER" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser.py
+      - name: Package tested Android preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYKA-Pro-V2-RC2-preview
+          path: |
+            index.html
+            manifest.json
+            sw.js
+            icon-192.png
+            icon-512.png
+            README.md
+          if-no-files-found: error
+          retention-days: 14
