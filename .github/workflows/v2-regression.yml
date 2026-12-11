@@ -1,9 +1,7 @@
 name: MYKA Pro V2 regression
 on:
   push:
-    branches: ['development/v2']
-  pull_request:
-    branches: ['main']
+    branches: ['preview-rc2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,7 +35,7 @@ jobs:
       - name: Package tested Android preview
         uses: actions/upload-artifact@v4
         with:
-          name: MYKA-Pro-V2-RC2-preview
+          name: MYKA-Pro-RC2-isolated-preview
           path: |
             index.html
             manifest.json

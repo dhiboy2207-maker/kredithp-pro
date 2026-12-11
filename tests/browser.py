@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 URL = "http://127.0.0.1:8765/"
-KEY = "kredithp_pro_v1_data"
+KEY = "myka_kredithp_preview_rc2_data"
 with sync_playwright() as p:
     browser = p.chromium.launch()
     ctx = browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,accept_downloads=True)
@@ -13,6 +13,9 @@ with sync_playwright() as p:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("dialog",lambda d:d.accept())
     page.goto(URL)
+    page.evaluate("localStorage.setItem('kredithp_pro_v1_data','PRODUCTION_SENTINEL')")
+    page.reload()
+    expect(page.get_by_role("status")).to_contain_text("VERSI UJI RC2")
     page.locator("#inPokok").fill("5000000")
     expect(page.locator("#detTotalMasuk")).to_have_text("Rp 5.700.000")
     expect(page.locator("#resAngsuran")).to_have_text("Rp 1.533.000")
@@ -78,6 +81,7 @@ with sync_playwright() as p:
     expect(page.locator("#detTotalMasuk")).to_contain_text("4.580.000")
     page.locator(".nav-m-btn[data-tab='book']").click()
     expect(page.locator("#contractsList")).to_contain_text("HP Uji")
+    assert page.evaluate("localStorage.getItem('kredithp_pro_v1_data')")=="PRODUCTION_SENTINEL"
     assert not errors,errors
     ctx.close()
     # Migration from a real v1-shaped fixture with exact historical amounts.

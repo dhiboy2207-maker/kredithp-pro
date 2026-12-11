@@ -34,3 +34,8 @@ Sebelum deployment simpan backup JSON pengguna di perangkat pribadi. Kode produk
 
 ## Uji HP tanpa mengganggu produksi
 Unduh artefak MYKA-Pro-V2-RC2-preview dari GitHub Actions setelah lulus. Ekstrak di folder Download. Jalankan server lokal hanya pada 127.0.0.1 (mis. Termux dengan Python: python -m http.server 8765 --bind 127.0.0.1 dari folder hasil ekstrak). Buka http://127.0.0.1:8765/ di Chrome Android; origin berbeda dari GitHub Pages. Gunakan data fiktif, jangan unggah data pelanggan ke GitHub. Uji empat tenor, transaksi, pembayaran, PDF/CSV, WA, PIN, instal PWA dan offline. Catat hasil. Hentikan server setelah pengujian. Jangan gunakan RC untuk transaksi nyata.
+
+## Preview hosted (branch preview-rc2 only)
+Static hosting on Render, separate HTTPS origin and dedicated test storage/cache keys. No backend/database. Do not enter real customer data. Do not merge this preview branch into main. Production remains development/v2 for release review.
+
+[Deploy preview to Render](https://render.com/deploy?repo=https://github.com/dhiboy2207-maker/kredithp-pro/tree/preview-rc2)

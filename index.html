@@ -11,7 +11,8 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>MYKA DIGITAL — Kredit HP Pro V2.0 RC2</title>
+<title>MYKA DIGITAL — RC2 PREVIEW (DATA UJI)</title>
+<meta name="robots" content="noindex,nofollow">
 <style>
   :root {
     --bg: #f1f5f9;
@@ -489,6 +490,7 @@
 </nav>
 
 <main class="container">
+<div class="card" role="status" style="border:2px solid #b45309"><strong>VERSI UJI RC2 — BUKAN PRODUKSI</strong><p>Gunakan data fiktif saja. Data versi uji terpisah dari website utama. Jangan masukkan atau impor identitas pelanggan asli.</p></div>
 
   <!-- ===================== TAB 1: KALKULATOR ===================== -->
   <section class="tab-panel active" id="tab-calc">
@@ -1147,7 +1149,7 @@
 
 <script>
 (function() {
-  const STORAGE_KEY = 'kredithp_pro_v1_data';
+  const STORAGE_KEY = 'myka_kredithp_preview_rc2_data';
 
   function todayISO() {
     const d = new Date();
@@ -1295,7 +1297,7 @@
   function defaultData() {
     return {
       settings: {
-        storeName: 'MYKA DIGITAL',
+        storeName: 'MYKA DIGITAL (UJI)',
         storeWa: '',
         storeAddr: 'Indonesia',
         modalAwal: 10000000,
@@ -2099,9 +2101,9 @@
   // Calc input listeners
   document.getElementById('inStartDate').value = calcState.startDate;
   for(const [id,key] of [['inCashPrice','cashPrice'],['inExtraCost','extraCost'],['inExtraFee','extraFee']]) document.getElementById(id).addEventListener('input',e=>{calcState[key]=parseDigits(e.target.value);e.target.value=calcState[key]?fmtNum(calcState[key]):'';renderCalc()});
-  document.getElementById('v2Dark').checked=localStorage.getItem('kredithp_theme')==='dark';
+  document.getElementById('v2Dark').checked=localStorage.getItem('myka_kredithp_preview_rc2_theme')==='dark';
   document.body.classList.toggle('dark',document.getElementById('v2Dark').checked);
-  document.getElementById('v2Dark').addEventListener('change',e=>{document.body.classList.toggle('dark',e.target.checked);localStorage.setItem('kredithp_theme',e.target.checked?'dark':'light')});
+  document.getElementById('v2Dark').addEventListener('change',e=>{document.body.classList.toggle('dark',e.target.checked);localStorage.setItem('myka_kredithp_preview_rc2_theme',e.target.checked?'dark':'light')});
   document.getElementById('inPokok').addEventListener('input', e => {
     const v = parseDigits(e.target.value);
     calcState.pokok = v;

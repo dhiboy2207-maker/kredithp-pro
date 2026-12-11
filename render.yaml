@@ -1,0 +1,15 @@
+services:
+  - type: web
+    runtime: static
+    name: myka-kredit-pro-rc2-preview
+    branch: preview-rc2
+    autoDeployTrigger: off
+    buildCommand: node tests/finance.cjs && mkdir -p public && cp index.html manifest.json sw.js icon-192.png icon-512.png public/
+    staticPublishPath: ./public
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
