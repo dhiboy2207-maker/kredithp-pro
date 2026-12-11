@@ -90,5 +90,43 @@ with sync_playwright() as p:
     assert old==legacy
     page.locator(".nav-m-btn[data-tab='book']").click()
     expect(page.locator("#contractsList")).to_contain_text("HP Uji")
+    ctx.close()
+    # Local PIN and simultaneous tabs, with isolated synthetic data.
+    ctx=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+    page=ctx.new_page()
+    page.on("dialog",lambda d:d.accept())
+    page.goto(URL)
+    page.locator(".nav-m-btn[data-tab='settings']").click()
+    page.locator("#btnSetupPin").click()
+    page.locator("#mPinNew").fill("246810")
+    page.locator("#mPinConfirm").fill("246810")
+    page.locator("#mPinRecHint").fill("TEST")
+    page.locator("#mPinRecAnswer").fill("test-local")
+    page.locator("#btnSavePinSetup").click()
+    expect(page.locator("#pinStatusBadge")).to_contain_text("AKTIF")
+    page.locator("#btnLockNowSettings").click()
+    expect(page.locator("#pinLockOverlay")).to_be_visible()
+    for digit in "246810":
+        page.locator("#pinNumpad [data-k='"+digit+"']").click()
+    expect(page.locator("#pinLockOverlay")).not_to_be_visible()
+    page.locator(".nav-m-btn[data-tab='settings']").click()
+    page.locator("#btnDisablePin").click()
+    for digit in "246810":
+        page.locator("#pinNumpad [data-k='"+digit+"']").click()
+    expect(page.locator("#pinStatusBadge")).to_have_text("NONAKTIF")
+    other=ctx.new_page()
+    other.on("dialog",lambda d:d.accept())
+    other.goto(URL)
+    other.locator(".nav-m-btn[data-tab='settings']").click()
+    page.locator("#setStoreName").fill("TAB TERBARU")
+    page.locator("#btnSaveSettings").click()
+    other.locator("#setStoreName").fill("TAB LAMA")
+    other.locator("#btnSaveSettings").click()
+    assert other.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).settings.storeName",KEY)=="TAB TERBARU"
+    for width in [320,390,430]:
+        page.set_viewport_size({"width":width,"height":844})
+        page.locator(".nav-m-btn[data-tab='calc']").click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
+    ctx.close()
     browser.close()
 print("PASS: Chromium mobile viewport calculator, tenor, ledger, payment, export, catalog, buyer view, dark mode, backup/restore, offline and legacy migration.")
