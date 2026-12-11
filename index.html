@@ -791,7 +791,7 @@
         <div class="k-val" id="kpiPiutang">Rp 5.000.000</div>
       </div>
       <div class="kpi-card green">
-        <div class="k-lbl">Untung Terealisasi</div>
+        <div class="k-lbl">Surplus kas setelah modal kembali</div>
         <div class="k-val" id="kpiUntungReal">Rp 0</div>
       </div>
       <div class="kpi-card green">
@@ -800,6 +800,7 @@
       </div>
     </div>
 
+    <div class="card"><div class="card-title">Laporan arus kas & pelanggan</div><div class="choice-2"><label>Periode<select id="v2Period" class="std-select"><option value="day">Harian</option><option value="week">7 hari</option><option value="month" selected>Bulanan</option><option value="year">Tahunan</option></select></label><label>Tanggal acuan<input id="v2ReportDate" type="date" class="std-input"></label></div><div id="v2Report"></div><div class="btn-row"><button class="btn btn-outline" id="v2ReportCsv">CSV arus kas</button><button class="btn btn-outline" id="v2ReportPdf">Cetak / PDF</button></div><details><summary>Daftar pelanggan dari kontrak</summary><div id="v2Customers"></div></details></div>
     <div class="card">
       <div class="card-title">
         <span>Daftar Kontrak & Tracking Cicilan Pelanggan</span>
@@ -820,6 +821,7 @@
 
   <!-- ===================== TAB 3: KATALOG PROMO WA ===================== -->
   <section class="tab-panel" id="tab-catalog">
+    <div class="card"><div class="card-title">Katalog unit gadget</div><div class="seller-only"><div class="choice-2"><label>Nama produk<input id="v2ProdName" class="std-input" maxlength="120"></label><label>Merek<input id="v2ProdBrand" class="std-input" maxlength="80"></label><label>Tipe<input id="v2ProdModel" class="std-input" maxlength="80"></label><label>Spesifikasi<input id="v2ProdSpec" class="std-input" maxlength="300"></label><label>Harga modal<input id="v2ProdCost" class="std-input" inputmode="numeric"></label><label>Harga tunai<input id="v2ProdPrice" class="std-input" inputmode="numeric"></label><label>Stok<input id="v2ProdStock" class="std-input" type="number" min="0" max="100000"></label><label>Foto PNG/JPEG/WebP (maks. 200 KB)<input id="v2ProdPhoto" class="std-input" type="file" accept="image/png,image/jpeg,image/webp"></label></div><div class="btn-row"><button class="btn btn-primary" id="v2SaveProduct">Simpan produk</button><button class="btn btn-outline" id="v2CancelProduct">Batal edit</button></div><p style="font-size:.8rem;color:var(--muted)">Stok diatur manual; simulasi tidak mengurangi stok. Foto tersimpan lokal.</p></div><div id="v2Products"></div></div>
     <div class="card">
       <div class="card-title">
         <span>Katalog Harga Promo Kredit HP (Siap Kirim WA)</span>
@@ -1646,6 +1648,7 @@
   }
 
   function renderBookkeeping() {
+    renderReports();
     const modalAwal = Number(db.settings.modalAwal) || 0;
     let totModalKeluar = 0;
     let totCicilanMasuk = 0;
@@ -2047,7 +2050,7 @@
       b.classList.toggle('active', b.dataset.tab === tabName);
     });
     if (tabName === 'book') renderBookkeeping();
-    if (tabName === 'catalog') renderCatalog();
+    if (tabName === 'catalog') {renderCatalog();renderProducts();}
     if (tabName === 'settings') renderSettings();
   }
 
@@ -2909,11 +2912,69 @@
     }
   }, 15000);
 
+  // V2 local reports and product catalog
+  function reportRange(iso,kind){
+    const [y,m,d]=iso.split('-').map(Number);
+    if(kind==='day')return [iso,iso];
+    if(kind==='week'){const a=new Date(y,m-1,d-6);return [a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0'),iso];}
+    if(kind==='year')return [y+'-01-01',y+'-12-31'];
+    return [iso.slice(0,7)+'-01',iso.slice(0,7)+'-'+new Date(y,m,0).getDate()];
+  }
+  function cashReport(contracts,from,to){
+    const events=[];
+    for(const c of contracts){
+      events.push({date:c.startDate,id:c.id,kind:'Akad',in:c.dp+c.admin+(c.extraFee||0),out:c.pokok});
+      for(const i of c.installments)if(i.paid)events.push({date:i.paidDate,id:c.id,kind:'Angsuran '+i.no,in:i.amount+(i.penalty||0),out:0});
+    }
+    const rows=events.filter(e=>e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+    return {rows,in:rows.reduce((a,b)=>a+b.in,0),out:rows.reduce((a,b)=>a+b.out,0)};
+  }
+  function currentReport(){const [from,to]=reportRange(document.getElementById('v2ReportDate').value||todayISO(),document.getElementById('v2Period').value);return {from,to,...cashReport(db.contracts,from,to)};}
+  function renderReports(){
+    const r=currentReport();const unpaid=db.contracts.reduce((a,c)=>a+Math.max(0,c.pokok-getContractSummary(c).uangMasukSaatIni),0);
+    document.getElementById('v2Report').textContent='';
+    const p=document.createElement('p');p.style.margin='10px 0';p.textContent=r.from+' — '+r.to+' | Masuk '+fmtRp(r.in)+' | Keluar '+fmtRp(r.out)+' | Bersih '+fmtRp(r.in-r.out)+' | Modal belum kembali (semua kontrak) '+fmtRp(unpaid);document.getElementById('v2Report').append(p);
+    const cust=new Map();for(const c of db.contracts){const k=JSON.stringify([c.buyerName,c.buyerWa||'']);const v=cust.get(k)||{name:c.buyerName,count:0,due:0};v.count++;v.due+=getContractSummary(c).sisaTagihan;cust.set(k,v);}
+    const box=document.getElementById('v2Customers');box.textContent='';for(const c of cust.values()){const p=document.createElement('p');p.textContent=c.name+' · '+c.count+' kontrak · piutang '+fmtRp(c.due);box.append(p);}
+  }
+  function safeCsv(value){const s=String(value??'');return '"'+(/^[=+@\-\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';}
+  function downloadText(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+  document.getElementById('v2ReportDate').value=todayISO();
+  for(const id of ['v2Period','v2ReportDate'])document.getElementById(id).addEventListener('change',renderReports);
+  document.getElementById('v2ReportCsv').addEventListener('click',()=>{if(buyerMode||isPinRequiredNow())return;const r=currentReport();downloadText('MYKA_ArusKas_'+r.from+'_'+r.to+'.csv','\uFEFF'+[['Tanggal','Kontrak','Jenis','Masuk','Keluar'],...r.rows.map(x=>[x.date,x.id,x.kind,x.in,x.out])].map(x=>x.map(safeCsv).join(',')).join('\n'),'text/csv;charset=utf-8');});
+  document.getElementById('v2ReportPdf').addEventListener('click',()=>{if(buyerMode||isPinRequiredNow())return;const r=currentReport();document.getElementById('printArea').innerHTML='<h2>Laporan arus kas MYKA</h2><p>'+esc(r.from)+' — '+esc(r.to)+'</p><table><thead><tr><th>Tanggal</th><th>Kontrak</th><th>Jenis</th><th>Masuk</th><th>Keluar</th></tr></thead><tbody>'+r.rows.map(x=>'<tr>'+[x.date,x.id,x.kind,fmtRp(x.in),fmtRp(x.out)].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>Masuk '+fmtRp(r.in)+' | Keluar '+fmtRp(r.out)+' | Bersih '+fmtRp(r.in-r.out)+'</p>';window.print();});
+  let editingProduct=null;
+  function clearProduct(){editingProduct=null;for(const id of ['Name','Brand','Model','Spec','Cost','Price','Stock','Photo'])document.getElementById('v2Prod'+id).value='';}
+  document.getElementById('v2CancelProduct').addEventListener('click',clearProduct);
+  document.getElementById('v2SaveProduct').addEventListener('click',async()=>{
+    if(buyerMode||storageBlocked||isPinRequiredNow()){if(!buyerMode&&!storageBlocked)requestPinUnlock('PIN untuk katalog',()=>document.getElementById('v2SaveProduct').click(),true);return;}
+    const val=k=>document.getElementById('v2Prod'+k).value.trim();
+    const old=(db.products||[]).find(x=>x.id===editingProduct),name=val('Name'),cost=parseDigits(val('Cost')),price=parseDigits(val('Price')),stock=Number(val('Stock')||0);
+    if(!name||cost<=0||price<=0||!Number.isInteger(stock)||stock<0||stock>100000){showToast('Isi nama, harga positif dan stok valid');return;}
+    let photo=old?.photo||'';const file=document.getElementById('v2ProdPhoto').files[0];if(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>200000){showToast('Foto tidak sesuai batas');return;}try{photo=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(file);});}catch(e){showToast('Foto gagal dibaca');return;}}
+    if(buyerMode||isPinRequiredNow())return;
+    const p={id:old?.id||crypto.randomUUID(),name,brand:val('Brand'),model:val('Model'),spec:val('Spec'),cost,price,stock,photo};const previous=db.products||[];db.products=[...previous.filter(x=>x.id!==p.id),p];if(!saveDB()){db.products=previous;return;}clearProduct();renderProducts();
+  });
+  function renderProducts(){
+    const box=document.getElementById('v2Products');box.textContent='';
+    for(const p of db.products||[]){const card=document.createElement('div');card.className='sub-box';
+      if(p.photo&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo)){const im=document.createElement('img');im.src=p.photo;im.alt=p.name;im.style.cssText='max-width:100%;max-height:160px;object-fit:contain';card.append(im);}
+      const title=document.createElement('h3');title.textContent=p.name;card.append(title);
+      const info=document.createElement('p');info.textContent=[p.brand,p.model,p.spec,fmtRp(p.price),'Stok '+p.stock].filter(Boolean).join(' · ');card.append(info);
+      const cost=document.createElement('p');cost.className='seller-only';cost.textContent='Modal '+fmtRp(p.cost);card.append(cost);
+      function btn(label,fn,seller){const b=document.createElement('button');b.type='button';b.className='btn btn-outline btn-sm'+(seller?' seller-only':'');b.textContent=label;b.addEventListener('click',fn);card.append(b);}
+      btn('Simulasi',()=>{calcState.pokok=p.cost;calcState.cashPrice=p.price;document.getElementById('inPokok').value=fmtNum(p.cost);document.getElementById('inCashPrice').value=fmtNum(p.price);renderCalc();switchTab('calc');});
+      btn('Bagikan WA',()=>{const q=finance(p.price,p.cost,15,{count:3},{dp:Math.round(p.price*.2),admin:100000},0,'nearest_1000',0);const msg=p.name+' | Tunai '+fmtRp(p.price)+' | Simulasi 3 bulan: DP '+fmtRp(q.dp)+'; admin '+fmtRp(q.admin)+'; 2x '+fmtRp(q.angsuran)+'; terakhir '+fmtRp(q.last)+'; total '+fmtRp(q.totalUangMasuk);window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');});
+      btn('Edit',()=>{if(buyerMode)return;if(isPinRequiredNow()){requestPinUnlock('PIN untuk katalog',()=>{renderProducts();showToast('Pilih Edit kembali')},true);return;}editingProduct=p.id;for(const [a,b] of [['Name','name'],['Brand','brand'],['Model','model'],['Spec','spec'],['Cost','cost'],['Price','price'],['Stock','stock']])document.getElementById('v2Prod'+a).value=p[b];},true);
+      btn('Hapus',()=>{if(buyerMode||isPinRequiredNow()||!confirm('Hapus produk ini?'))return;const prev=db.products;db.products=prev.filter(x=>x.id!==p.id);if(!saveDB())db.products=prev;renderProducts();},true);box.append(card);
+    }
+  }
   // INIT
   renderSettings();
   renderCalc();
   renderBookkeeping();
   renderCatalog();
+  renderProducts();
 
   // Check initial lock state on app startup
   if (isPinEnabled() && getSec().scope === 'app') {
