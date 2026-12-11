@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kredithp-pro-cache-v2-rc1';
+const CACHE_NAME = 'kredithp-pro-cache-v2-rc2';
 const PREFIX = 'kredithp-pro-cache-';
 const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS))));
