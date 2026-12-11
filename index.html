@@ -1256,12 +1256,12 @@
       {
         id: 'KHP-1001',
         buyerName: 'Budi Santoso',
-        buyerWa: '081234567890',
-        buyerNik: '3578011205950001',
+        buyerWa: '',
+        buyerNik: '',
         deviceName: 'Samsung Galaxy A35 5G 8/256GB',
         notes: 'Contoh data sampel (DP 0%, Bulanan 3x)',
         startDate: start1,
-        pokok: 4000000, cashPrice: 0, extraCost: 0, extraFee: 0,
+        pokok: 4000000,
         dp: 0,
         dpPct: 0,
         admin: 100000,
@@ -1274,8 +1274,8 @@
       {
         id: 'KHP-1002',
         buyerName: 'Siti Aminah',
-        buyerWa: '085612345678',
-        buyerNik: '3578025408980002',
+        buyerWa: '',
+        buyerNik: '',
         deviceName: 'Redmi Note 13 8/256GB',
         notes: 'Contoh data sampel (DP 20%, Mingguan 12x)',
         startDate: start2,
@@ -1337,9 +1337,9 @@
 
   function validDB(d){
     const n=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1e15;
-    const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x));
+    const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
     const product=x=>x&&['id','name','brand','model','spec'].every(k=>typeof x[k]==='string')&&n(x.cost)&&n(x.price)&&Number.isInteger(x.stock)&&n(x.stock)&&typeof x.photo==='string'&&(!x.photo||(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo)&&x.photo.length<=280000));
-    return !!(d&&d.settings&&typeof d.settings==='object'&&(!d.products||(Array.isArray(d.products)&&d.products.every(product)&&new Set(d.products.map(x=>x.id)).size===d.products.length))&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&['pokok','dp','admin','marginPct','angsuran'].every(k=>n(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&n(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&n(i.penalty||0))));
+    return !!(d&&d.settings&&typeof d.settings==='object'&&(!d.products||(Array.isArray(d.products)&&d.products.every(product)&&new Set(d.products.map(x=>x.id)).size===d.products.length))&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&n(c.extraFee??0)&&n(c.cashPrice??0)&&['pokok','dp','admin','marginPct','angsuran'].every(k=>n(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&n(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&n(i.penalty||0))));
   }
   function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function saveDB() {
@@ -1350,7 +1350,7 @@
   // CALCULATOR STATE
   const tenorSettings={};
   const calcState = {
-    pokok: 4000000,
+    pokok: 4000000, cashPrice:0,extraCost:0,extraFee:0,
     tenorMode: 'bulanan', // bulanan | mingguan | custom
     customTenorCount: 6,
     customTenorUnit: 'bulan',
@@ -1435,7 +1435,7 @@
     const m=marginOverride!==undefined?marginOverride:saved?Math.min(200,Math.max(0,Number(saved.marginPct)||0)):preset?(long?20:15):Math.min(200,Math.max(0,Number(calcState.marginPct)||0));
     let s;
     if(saved){const prev=snapshotTenor();Object.assign(calcState,saved);s=getSchemeInfo(p);Object.assign(calcState,prev);}else s=preset?{dp:Math.round(p*(long?.3:.2)),dpPct:long?30:20,admin:100000,badge:'Contoh awal'}:getSchemeInfo(p);
-    return finance(p,cost,m,t,s,calcState.extraFee,calcState.roundMode,Math.max(0,Number(db.settings.penaltyRate)||0));
+    return finance(p,cost,m,t,s,Number(calcState.extraFee)||0,calcState.roundMode,Math.max(0,Number(db.settings.penaltyRate)||0));
   }
 
   function renderSvgCurve(res) {
@@ -2334,15 +2334,16 @@
   });
 
   document.getElementById('btnConfirmPay').addEventListener('click', () => {
-    if (!activePayTarget) return;
+    if (buyerMode||isPinRequiredNow()||storageBlocked||!activePayTarget) return;
     const c = db.contracts.find(x => x.id === activePayTarget.cid);
     const inst = c && c.installments.find(x => x.no === activePayTarget.instNo);
     if (!inst) return;
+    const previous={...inst};
     inst.paid = true;
     inst.paidDate = document.getElementById('mPayDate').value || todayISO();
     inst.lateDays = Math.max(0, parseInt(document.getElementById('mPayLateDays').value, 10) || 0);
     inst.penalty = parseDigits(document.getElementById('mPayPenalty').value);
-    saveDB();
+    if(!saveDB()){Object.assign(inst,previous);return;}
     document.getElementById('modalPay').classList.remove('open');
     renderBookkeeping();
     showToast(`Angsuran ke-${inst.no} ditandai LUNAS`);
@@ -2353,11 +2354,13 @@
     const c = db.contracts.find(x => x.id === activePayTarget.cid);
     const inst = c && c.installments.find(x => x.no === activePayTarget.instNo);
     if (!inst) return;
+    if(buyerMode||isPinRequiredNow()||storageBlocked||!confirm('Batalkan pencatatan pembayaran ini?'))return;
+    const previous={...inst};
     inst.paid = false;
     inst.paidDate = '';
     inst.lateDays = 0;
     inst.penalty = 0;
-    saveDB();
+    if(!saveDB()){Object.assign(inst,previous);return;}
     document.getElementById('modalPay').classList.remove('open');
     renderBookkeeping();
     showToast(`Status lunas angsuran ke-${inst.no} dibatalkan`);
