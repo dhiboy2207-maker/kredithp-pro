@@ -1324,7 +1324,7 @@
     if (raw) {
       const parsed = JSON.parse(raw);
       if (!validDB(parsed))throw Error("Data lama tidak lolos validasi");
-      db = parsed;
+      db = parsed;db.settings={...defaultData().settings,...db.settings};
       if(db.schemaVersion!==2){if(localStorage.getItem(STORAGE_KEY+"_pre_v2")===null)localStorage.setItem(STORAGE_KEY+"_pre_v2",raw);db.schemaVersion=2;}
       if(!Array.isArray(db.products))db.products=[];
       if (!db.settings.security) {
@@ -1970,11 +1970,11 @@
       return `
         <tr>
           <td><strong>${fmtRp(p)}</strong></td>
-          <td class="num">${fmtRp(d0Bln.angs)}</td>
-          <td class="num">${fmtRp(d0Mgg.angs)}</td>
+          <td class="num">${fmtRp(d0Bln.angs)}<br><small>Terakhir ${fmtRp(d0Bln.last)}</small></td>
+          <td class="num">${fmtRp(d0Mgg.angs)}<br><small>Terakhir ${fmtRp(d0Mgg.last)}</small></td>
           <td class="num">${fmtRp(d2Bln.dp)}</td>
-          <td class="num">${fmtRp(d2Bln.angs)}</td>
-          <td class="num">${fmtRp(d2Mgg.angs)}</td>
+          <td class="num">${fmtRp(d2Bln.angs)}<br><small>Terakhir ${fmtRp(d2Bln.last)}</small></td>
+          <td class="num">${fmtRp(d2Mgg.angs)}<br><small>Terakhir ${fmtRp(d2Mgg.last)}</small></td>
           <td class="num seller-only" style="color:var(--success); font-weight:700;">${fmtRp(d0Bln.untung)}</td>
           <td class="seller-only"><button type="button" class="btn btn-outline btn-sm" data-del-price="${p}">Hapus</button></td>
         </tr>
@@ -2217,7 +2217,7 @@
     renderCalc();
   });
   document.getElementById('inLateDaysSim').addEventListener('input', e => {
-    calcState.lateDaysSim = Math.max(0, parseInt(e.target.value, 10) || 0);
+    calcState.lateDaysSim = Math.min(60,Math.max(0, parseInt(e.target.value, 10) || 0));
     renderCalc();
   });
 
@@ -2267,7 +2267,7 @@
   document.getElementById('btnConfirmSaveContract').addEventListener('click', () => {
     const buyerName = document.getElementById('mBuyerName').value.trim();
     const deviceName = document.getElementById('mDeviceName').value.trim();
-    if(buyerMode||storageBlocked)return;
+    if(buyerMode||storageBlocked||isPinRequiredNow())return;
     if (!buyerName || !deviceName) {
       showToast('Isi Nama Pembeli dan Tipe HP terlebih dahulu');
       return;
@@ -2302,6 +2302,8 @@
       installments
     };
     if(res.p<=0||res.cost<=0){showToast('Harga modal dan tunai harus positif');return;}
+    if(res.sisaPokok<=0){showToast('DP sudah menutup harga tunai; tidak ada kredit untuk dicatat');return;}
+    if(calcState.startDate>todayISO()){showToast('Akad yang belum terjadi hanya dapat disimulasikan');return;}
     if(db.contracts.some(c=>c.buyerName===buyerName&&c.deviceName===deviceName&&c.startDate===newContract.startDate&&c.cashPrice===newContract.cashPrice)&&!confirm("Transaksi serupa sudah ada. Simpan lagi?"))return;
     db.contracts.unshift(newContract);
     if(!saveDB()){db.contracts.shift();return;}
@@ -2447,7 +2449,7 @@
         if(!validDB(parsed))throw Error("Invalid backup");
         if(!confirm("Pulihkan backup dan ganti data saat ini? Cadangkan data lama terlebih dahulu."))return;
         localStorage.setItem(STORAGE_KEY+"_pre_restore",localStorage.getItem(STORAGE_KEY)||JSON.stringify(db));
-        const next={...parsed,products:parsed.products||[],schemaVersion:2};
+        const next={...parsed,settings:{...defaultData().settings,...parsed.settings},products:parsed.products||[],schemaVersion:2};
         const raw=JSON.stringify(next);localStorage.setItem(STORAGE_KEY,raw);lastSavedRaw=raw;db=next;storageBlocked=false;
         renderSettings();
         renderCalc();
@@ -2781,9 +2783,11 @@
     }
     const ansHash = await hashText(ans);
     if (ansHash === getSec().recoveryHash) {
+      const previous={...getSec()};
       getSec().enabled = false;
       getSec().pinHash = '';
-      saveDB();
+      if(!saveDB()){db.settings.security=previous;return;}
+      setBuyerMode(false,true);
       isPinUnlocked = true;
       document.getElementById('modalPinForgot').classList.remove('open');
       closePinLockOverlay();
@@ -2815,6 +2819,7 @@
 
   // Setup / Change / Disable PIN
   function openPinSetupModal(title) {
+    if(buyerMode||isPinRequiredNow()||storageBlocked)return;
     document.getElementById('pinSetupModalTitle').textContent = title || 'Aktifkan Kunci PIN';
     document.getElementById('mPinNew').value = '';
     document.getElementById('mPinConfirm').value = '';
@@ -2843,10 +2848,9 @@
 
   document.getElementById('btnDisablePin').addEventListener('click', () => {
     requestPinUnlock('Masukkan PIN saat ini untuk menonaktifkan kunci', () => {
-      const s = getSec();
-      s.enabled = false;
-      s.pinHash = '';
-      saveDB();
+      const s=getSec(),previous={...s};
+      s.enabled=false;s.pinHash='';
+      if(!saveDB()){db.settings.security=previous;return;}
       isPinUnlocked = true;
       renderPinUI();
       showToast('Kunci PIN telah dinonaktifkan');
@@ -2858,6 +2862,7 @@
   });
 
   document.getElementById('btnSavePinSetup').addEventListener('click', async () => {
+    if(buyerMode||isPinRequiredNow()||storageBlocked)return;
     const p1 = document.getElementById('mPinNew').value.trim();
     const p2 = document.getElementById('mPinConfirm').value.trim();
     const hint = document.getElementById('mPinRecHint').value.trim();
@@ -2876,13 +2881,11 @@
       return;
     }
 
-    const s = getSec();
-    s.enabled = true;
-    s.pinLen = p1.length;
-    s.pinHash = await hashText(p1);
-    s.recoveryHint = hint;
-    s.recoveryHash = await hashText(recAns);
-    saveDB();
+    const pinHash=await hashText(p1),recoveryHash=await hashText(recAns);
+    if(buyerMode||isPinRequiredNow()||storageBlocked)return;
+    const previous={...getSec()};
+    const s=getSec();Object.assign(s,{enabled:true,pinLen:p1.length,pinHash,recoveryHint:hint,recoveryHash});
+    if(!saveDB()){db.settings.security=previous;return;}
     isPinUnlocked = true;
     lastActivityTs = Date.now();
     document.getElementById('modalPinSetup').classList.remove('open');
@@ -2891,15 +2894,17 @@
   });
 
   document.getElementById('setPinScope').addEventListener('change', (e) => {
-    getSec().scope = e.target.value;
-    saveDB();
+    if(buyerMode||isPinRequiredNow()||storageBlocked)return;
+    const previous=getSec().scope;getSec().scope=e.target.value;
+    if(!saveDB()){getSec().scope=previous;renderPinUI();return;}
     renderPinUI();
     showToast('Cakupan Kunci PIN diperbarui');
   });
 
   document.getElementById('setPinAutoLock').addEventListener('change', (e) => {
-    getSec().autoLockMin = parseInt(e.target.value, 10);
-    saveDB();
+    if(buyerMode||isPinRequiredNow()||storageBlocked)return;
+    const previous=getSec().autoLockMin;getSec().autoLockMin=parseInt(e.target.value,10);
+    if(!saveDB()){getSec().autoLockMin=previous;renderPinUI();return;}
     showToast('Pengaturan Kunci Otomatis diperbarui');
   });
 
