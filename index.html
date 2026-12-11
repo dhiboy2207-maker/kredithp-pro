@@ -2489,7 +2489,7 @@
 
   // PWA SERVICE WORKER & INSTALL PROMPT
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js');const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller&&confirm('Versi baru tersedia. Muat ulang sekarang? Simulasi yang belum disimpan akan hilang.'))reg.waiting.postMessage({type:'SKIP_WAITING'});};let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload();}});reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));offer();}catch(e){showToast('Mode offline belum tersedia');}});
+    window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js');const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller&&confirm('Versi baru tersedia. Muat ulang sekarang? Simulasi yang belum disimpan akan hilang.'))reg.waiting.postMessage({type:'SKIP_WAITING'});};let reloading=false;const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloading){reloading=true;location.reload();}});reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));offer();}catch(e){showToast('Mode offline belum tersedia');}});
   }
 
   let deferredInstallPrompt = null;
