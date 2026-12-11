@@ -1,4 +1,4 @@
-# MYKA DIGITAL Kredit HP Pro — V2.0 RC1
+# MYKA DIGITAL Kredit HP Pro — V2.0 RC2
 
 Status: kandidat pengujian, bukan Stable. Website produksi tetap pada main sampai semua gate lulus. Backup kode lama: branch backup/pre-v2. Jangan menaruh backup pelanggan dalam repo publik.
 
@@ -23,3 +23,14 @@ Rumus biaya dan pembulatan, tanggal akhir bulan, empat tenor dan pengaturan per 
 4. Audit keamanan dan hasil migrasi data nyata tanpa membagikan backup. Publikasi hanya setelah gate penting lulus.
 
 Batasan: localStorage bukan database terenkripsi, kuota foto terbatas, laporan hanya arus kas kontrak tercatat, belum mendukung pembayaran parsial atau sinkronisasi perangkat. Tarif denda adalah simulasi; nominal nyata harus diputuskan pemilik sesuai kesepakatan dan aturan yang berlaku.
+
+## Changelog RC2
+- Validasi tipe data cadangan, pengamanan penulisan dari tab lama (deteksi perubahan, bukan transaksi database atomik), pembatalan perubahan jika penyimpanan gagal pada transaksi utama, validasi tanggal bayar dan akad.
+- Pembatasan aksi pemilik dan perubahan PIN, pemulihan cadangan dengan sesi PIN dikunci kembali, perbaikan informasi cicilan akhir katalog.
+- Cache versi RC2. Cadangan asli sebelum migrasi dipertahankan.
+
+## Rollback
+Sebelum deployment simpan backup JSON pengguna di perangkat pribadi. Kode produksi sebelum V2 tersimpan di branch backup/pre-v2 (commit cbbca4d469070539aae57ebcb95f8db216c037bc). Bila perlu rollback, lakukan revert merge melalui branch baru, uji, lalu merge. Naikkan versi cache service worker pada rollback agar pengguna memperoleh aset yang benar. Jangan memulihkan backup lama secara otomatis: ekspor data terbaru dahulu dan periksa kompatibilitas; kontrak yang dibuat setelah backup harus dipertahankan. Versi lama tidak memahami seluruh fitur baru.
+
+## Uji HP tanpa mengganggu produksi
+Unduh artefak MYKA-Pro-V2-RC2-preview dari GitHub Actions setelah lulus. Ekstrak di folder Download. Jalankan server lokal hanya pada 127.0.0.1 (mis. Termux dengan Python: python -m http.server 8765 --bind 127.0.0.1 dari folder hasil ekstrak). Buka http://127.0.0.1:8765/ di Chrome Android; origin berbeda dari GitHub Pages. Gunakan data fiktif, jangan unggah data pelanggan ke GitHub. Uji empat tenor, transaksi, pembayaran, PDF/CSV, WA, PIN, instal PWA dan offline. Catat hasil. Hentikan server setelah pengujian. Jangan gunakan RC untuk transaksi nyata.
