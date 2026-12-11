@@ -706,7 +706,7 @@
           <div class="comp-legend">
             <span><i class="sq" style="background:var(--primary);"></i> Pokok (<b id="legPokokPct">78,4%</b>)</span>
             <span><i class="sq" style="background:var(--accent);"></i> Margin (<b id="legMarginPct">19,6%</b>)</span>
-            <span><i class="sq" style="background:#f59e0b;"></i> Admin (<b id="legAdminPct">2,0%</b>)</span>
+            <span><i class="sq" style="background:#f59e0b;"></i> Admin + tambahan (<b id="legAdminPct">2,0%</b>)</span>
           </div>
         </div>
 
@@ -750,7 +750,7 @@
       </div>
     </div>
 
-    <div class="card"><div class="card-title">Perbandingan empat tenor</div><p style="font-size:.8rem;color:var(--muted)">Tarif contoh awal untuk tenor lain; tenor aktif memakai pengaturan saat ini. Cicilan terakhir menyesuaikan.</p><div class="table-wrap"><table><thead><tr><th>Tenor</th><th>Bayar awal</th><th>Reguler</th><th>Terakhir</th><th>Total bayar</th></tr></thead><tbody id="v2TenorComparison"></tbody></table></div></div>
+    <div class="card"><div class="card-title">Perbandingan empat tenor</div><p style="font-size:.8rem;color:var(--muted)">Tarif tiap tenor dapat diubah dengan memilih tenor. Tarif mingguan hanya contoh. Cicilan terakhir menyesuaikan.</p><div class="table-wrap"><table><thead><tr><th>Tenor</th><th>Bayar awal</th><th>Reguler</th><th>Terakhir</th><th>Total bayar</th></tr></thead><tbody id="v2TenorComparison"></tbody></table></div></div>
     <!-- PERBANDINGAN ANTAR MARGIN (SELLER ONLY) -->
     <div class="card seller-only">
       <div class="card-title">
@@ -1188,7 +1188,7 @@
 
   function parseDigits(str) {
     const c = String(str || '').replace(/[^0-9]/g, '');
-    return c ? parseInt(c, 10) : 0;
+    return c ? Math.min(1000000000000,parseInt(c,10)) : 0;
   }
 
   function showToast(msg) {
@@ -1310,18 +1310,20 @@
         }
       },
       catalogPrices: [1000000, 1500000, 2000000, 2500000, 3000000, 3500000, 4000000, 4500000, 5000000, 6000000],
-      contracts: []
+      contracts: [], products: [], schemaVersion: 2
     };
   }
 
   let db = defaultData();
+  let storageBlocked=false;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.settings && Array.isArray(parsed.contracts)) {
-        db = parsed;
-      }
+      if (!validDB(parsed))throw Error("Data lama tidak lolos validasi");
+      db = parsed;
+      if(db.schemaVersion!==2){localStorage.setItem(STORAGE_KEY+"_pre_v2",raw);db.schemaVersion=2;}
+      if(!Array.isArray(db.products))db.products=[];
       if (!db.settings.security) {
         db.settings.security = {
           enabled: false, pinHash: '', pinLen: 4, scope: 'bookkeeping',
@@ -1329,19 +1331,22 @@
         };
       }
     }
-  } catch (e) {}
+  } catch (e) {storageBlocked=true;alert("Data lama tidak dapat dibaca atau dicadangkan. Data asli tidak ditimpa. Pulihkan dari backup yang valid.");}
 
   function validDB(d){
-    const n=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+    const n=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1e15;
     const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x));
-    return !!(d&&d.settings&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&['pokok','dp','admin','marginPct','angsuran'].every(k=>n(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&n(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&n(i.penalty||0))));
+    const product=x=>x&&['id','name','brand','model','spec'].every(k=>typeof x[k]==='string')&&n(x.cost)&&n(x.price)&&Number.isInteger(x.stock)&&n(x.stock)&&typeof x.photo==='string'&&(!x.photo||(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo)&&x.photo.length<=280000));
+    return !!(d&&d.settings&&typeof d.settings==='object'&&(!d.products||(Array.isArray(d.products)&&d.products.every(product)&&new Set(d.products.map(x=>x.id)).size===d.products.length))&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&['pokok','dp','admin','marginPct','angsuran'].every(k=>n(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&n(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&n(i.penalty||0))));
   }
   function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function saveDB() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { alert("Data gagal disimpan. Segera ekspor backup, jangan tutup aplikasi."); }
+    if(storageBlocked){alert('Penyimpanan dikunci karena data lama gagal dibaca. Pulihkan backup terlebih dahulu.');return false;}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); return true; } catch (e) { alert('Data gagal disimpan. Segera ekspor backup, jangan tutup aplikasi.');return false; }
   }
 
   // CALCULATOR STATE
+  const tenorSettings={};
   const calcState = {
     pokok: 4000000,
     tenorMode: 'bulanan', // bulanan | mingguan | custom
@@ -1417,13 +1422,17 @@
     payments.forEach((a,i)=>{balance+=a;if(bep===null&&balance>=0)bep=i+1});
     return {p,cost,m,t,...s,extraFee,sisaPokok,marginNominal,angsuranExact:totalCicilanBayar/t.count,angsuran,last,payments,totalCicilanBayar,totalUangMasuk,totalUntung,initialBalance,modalKeluar,roi,bep,dendaHarian:Math.round(angsuran*penaltyRate/100)};
   }
+  function snapshotTenor(){return Object.fromEntries(["marginPct","scheme","customDpMode","customDpPct","customDpRp","customAdmin"].map(k=>[k,calcState[k]]));}
   function computeCalc(marginOverride, tenorOverride, preset=false) {
     const p=Math.round(Math.max(0,Number(calcState.cashPrice||calcState.pokok)||0));
     const cost=Math.round(Math.max(0,Number(calcState.pokok)||0)+Math.max(0,Number(calcState.extraCost)||0));
     const t=getTenorInfo(tenorOverride);
     const long=t.count===6&&t.unit==='bulan'||t.count===24&&t.unit==='minggu';
-    const m=marginOverride!==undefined?marginOverride:preset?(long?20:15):Math.min(200,Math.max(0,Number(calcState.marginPct)||0));
-    const s=preset?{dp:Math.round(p*(long?.3:.2)),dpPct:long?30:20,admin:100000,badge:'Contoh awal'}:getSchemeInfo(p);
+    const mode=tenorOverride||calcState.tenorMode;
+    const saved=preset?tenorSettings[mode]:null;
+    const m=marginOverride!==undefined?marginOverride:saved?Math.min(200,Math.max(0,Number(saved.marginPct)||0)):preset?(long?20:15):Math.min(200,Math.max(0,Number(calcState.marginPct)||0));
+    let s;
+    if(saved){const prev=snapshotTenor();Object.assign(calcState,saved);s=getSchemeInfo(p);Object.assign(calcState,prev);}else s=preset?{dp:Math.round(p*(long?.3:.2)),dpPct:long?30:20,admin:100000,badge:'Contoh awal'}:getSchemeInfo(p);
     return finance(p,cost,m,t,s,calcState.extraFee,calcState.roundMode,Math.max(0,Number(db.settings.penaltyRate)||0));
   }
 
@@ -1516,7 +1525,7 @@
     // Composition Bar
     const tot = Math.max(1, res.totalUangMasuk);
     const pokokPct = Math.min(100, (res.p / tot) * 100);
-    const adminPct = Math.min(100 - pokokPct, (res.admin / tot) * 100);
+    const adminPct = Math.min(100 - pokokPct, ((res.admin+res.extraFee) / tot) * 100);
     const marginPct = Math.max(0, 100 - pokokPct - adminPct);
     document.getElementById('segPokok').style.width = pokokPct.toFixed(1) + '%';
     document.getElementById('segMargin').style.width = marginPct.toFixed(1) + '%';
@@ -1907,7 +1916,7 @@
         <tr><th>No. HP / Alamat</th><td>.......................................................................</td></tr>
         <tr><th>Tipe HP / IMEI</th><td>.......................................................................</td></tr>
         <tr><th>Harga Unit</th><td>${fmtRp(res.p)}</td></tr>
-        <tr><th>Uang Muka (DP ${res.dpPct}%) + Admin</th><td>${fmtRp(res.dp)} + ${fmtRp(res.admin)} = <b>${fmtRp(res.dp + res.admin + res.extraFee)}</b></td></tr>
+        <tr><th>DP + Admin + Tambahan</th><td>${fmtRp(res.dp)} + ${fmtRp(res.admin)} + ${fmtRp(res.extraFee)} = <b>${fmtRp(res.dp + res.admin + res.extraFee)}</b></td></tr>
         <tr><th>Skema Cicilan</th><td><b>${res.t.count-1}x ${fmtRp(res.angsuran)}; terakhir ${fmtRp(res.last)}</b></td></tr>
       </table>
       <p><b>Jadwal Jatuh Tempo Pembayaran:</b></p>
@@ -1941,7 +1950,7 @@
   }
 
   function renderCatalog() {
-    const marginPct = Math.max(0, parseFloat(document.getElementById('catMargin').value) || 25);
+    const marginPct = Math.min(200,Math.max(0, Number(document.getElementById('catMargin').value)||0));
     const prices = [...db.catalogPrices].sort((a, b) => a - b);
     const tbody = document.getElementById('catalogBody');
     tbody.innerHTML = prices.map(p => {
@@ -1976,7 +1985,7 @@
 
   function copyCatalogWa() {
     const scheme = document.getElementById('catScheme').value;
-    const marginPct = Math.max(0, parseFloat(document.getElementById('catMargin').value) || 25);
+    const marginPct = Math.min(200,Math.max(0, Number(document.getElementById('catMargin').value)||0));
     const prices = [...db.catalogPrices].sort((a, b) => a - b);
     const lines = [
       `*DAFTAR ANGSURAN KREDIT HP — ${db.settings.storeName.toUpperCase()}*`,
@@ -2051,6 +2060,8 @@
     document.body.classList.toggle('buyer-mode', buyerMode);
     document.getElementById('buyerModeLabel').textContent = buyerMode ? 'Mode Pembeli: AKTIF' : 'Mode Pembeli: OFF';
     if (buyerMode) {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'));
+      document.getElementById('printArea').textContent='';
       isPinUnlocked = false; // Kunci ulang sesi pemilik saat masuk Mode Pembeli
       const activeTab = document.querySelector('.tab-panel.active');
       if (activeTab && activeTab.classList.contains('seller-only')) doSwitchTab('calc');
@@ -2102,8 +2113,19 @@
     b.addEventListener('click', () => {
       document.querySelectorAll('#tenorChoices .choice-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
+      tenorSettings[calcState.tenorMode]=snapshotTenor();
       calcState.tenorMode = b.dataset.tenor;
-      if(calcState.tenorMode!=='custom'){const long=['bulanan6','mingguan24'].includes(calcState.tenorMode);calcState.marginPct=long?20:15;calcState.scheme='custom';calcState.customDpMode='pct';calcState.customDpPct=long?30:20;document.getElementById('inMargin').value=calcState.marginPct;document.getElementById('inCustomDpPct').value=calcState.customDpPct;document.querySelector('input[name="customDpMode"][value="pct"]').checked=true;document.getElementById('wrapCustomDpPct').classList.remove('hidden');document.getElementById('wrapCustomDpRp').classList.add('hidden');document.querySelectorAll('#schemeChoices .choice-btn').forEach(x=>x.classList.toggle('active',x.dataset.scheme==='custom'));document.getElementById('customSchemeBox').classList.remove('hidden');syncMarginPills();}
+      const long=['bulanan6','mingguan24'].includes(calcState.tenorMode);
+      Object.assign(calcState,tenorSettings[calcState.tenorMode]||{marginPct:long?20:15,scheme:'custom',customDpMode:'pct',customDpPct:long?30:20,customDpRp:0,customAdmin:100000});
+      document.getElementById('inMargin').value=calcState.marginPct;
+      document.getElementById('inCustomDpPct').value=calcState.customDpPct;
+      document.getElementById('inCustomDpRp').value=fmtNum(calcState.customDpRp);
+      document.getElementById('inCustomAdmin').value=fmtNum(calcState.customAdmin);
+      document.querySelectorAll('input[name="customDpMode"]').forEach(x=>x.checked=x.value===calcState.customDpMode);
+      document.getElementById('wrapCustomDpPct').classList.toggle('hidden',calcState.customDpMode!=='pct');
+      document.getElementById('wrapCustomDpRp').classList.toggle('hidden',calcState.customDpMode!=='rp');
+      document.querySelectorAll('#schemeChoices .choice-btn').forEach(x=>x.classList.toggle('active',x.dataset.scheme===calcState.scheme));
+      document.getElementById('customSchemeBox').classList.toggle('hidden',calcState.scheme!=='custom');syncMarginPills();
       document.getElementById('customTenorBox').classList.toggle('hidden', calcState.tenorMode !== 'custom');
       renderCalc();
     });
@@ -2235,6 +2257,7 @@
   document.getElementById('btnConfirmSaveContract').addEventListener('click', () => {
     const buyerName = document.getElementById('mBuyerName').value.trim();
     const deviceName = document.getElementById('mDeviceName').value.trim();
+    if(buyerMode||storageBlocked)return;
     if (!buyerName || !deviceName) {
       showToast('Isi Nama Pembeli dan Tipe HP terlebih dahulu');
       return;
@@ -2269,8 +2292,9 @@
       installments
     };
     if(res.p<=0||res.cost<=0){showToast('Harga modal dan tunai harus positif');return;}
+    if(db.contracts.some(c=>c.buyerName===buyerName&&c.deviceName===deviceName&&c.startDate===newContract.startDate&&c.cashPrice===newContract.cashPrice)&&!confirm("Transaksi serupa sudah ada. Simpan lagi?"))return;
     db.contracts.unshift(newContract);
-    saveDB();
+    if(!saveDB()){db.contracts.shift();return;}
     document.getElementById('modalSave').classList.remove('open');
     showToast('Transaksi disimpan ke Pembukuan!');
     switchTab('book');
@@ -2401,9 +2425,9 @@
         if (!parsed.settings || !Array.isArray(parsed.contracts)) throw new Error('Invalid');
         if(!confirm("Pulihkan backup dan ganti data saat ini? Cadangkan data lama terlebih dahulu."))return;
         if(!validDB(parsed))throw Error("Invalid backup");
-        localStorage.setItem(STORAGE_KEY+"_pre_restore",JSON.stringify(db));
-        db = parsed;
-        saveDB();
+        localStorage.setItem(STORAGE_KEY+"_pre_restore",localStorage.getItem(STORAGE_KEY)||JSON.stringify(db));
+        const next={...parsed,products:parsed.products||[],schemaVersion:2};
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(next));db=next;storageBlocked=false;
         renderSettings();
         renderCalc();
         renderBookkeeping();
@@ -2459,9 +2483,7 @@
 
   // PWA SERVICE WORKER & INSTALL PROMPT
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js');const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller&&confirm('Versi baru tersedia. Muat ulang sekarang? Simulasi yang belum disimpan akan hilang.'))reg.waiting.postMessage({type:'SKIP_WAITING'});};let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload();}});reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));offer();}catch(e){showToast('Mode offline belum tersedia');}});
   }
 
   let deferredInstallPrompt = null;
@@ -2624,6 +2646,7 @@
     if (activeTab && activeTab.classList.contains('seller-only')) {
       doSwitchTab('calc');
     }
+    setBuyerMode(true,true);
     if (showOverlay) {
       openPinLockOverlay('Aplikasi dikunci. Masukkan PIN untuk membuka akses pemilik.', () => {
         setBuyerMode(false, true);
