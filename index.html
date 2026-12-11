@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f3d6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KreditHP Pro">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>KreditHP Pro — Kalkulator & Pembukuan Usaha Kredit HP</title>
+<title>MYKA DIGITAL — Kredit HP Pro V2.0 RC1</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -447,6 +447,14 @@
     #printArea .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 28px; text-align: center; }
     #printArea .sig-space { height: 64px; }
   }
+  .grid-2 > *, .choice-2 > *, .choice-3 > *, .hero-grid > * {min-width:0;}
+  .table-wrap {max-width:100%;overflow-x:auto;}
+  .std-input, .std-select {min-width:0;max-width:100%;}
+  .contract-meta {overflow-wrap:anywhere;}
+  body.dark {--bg:#101827;--card:#182436;--primary:#8fc5ff;--primary-light:#263e58;--text:#eef5ff;--muted:#b4c4d8;--border:#4a617c;--accent-light:#183d3e;--success:#86efac;--success-bg:#173d2a;--danger:#fca5a5;--danger-bg:#48242b;--warn:#fcd34d;--warn-bg:#43361d;}
+  body.dark .topbar {background:#092545;} body.dark .std-input,body.dark .std-select,body.dark .input-wrap,body.dark .choice-btn,body.dark .pill,body.dark .sub-box,body.dark .nav-mobile,body.dark th,body.dark .modal {background:var(--card);color:var(--text);}
+  body.dark .btn-primary {background:#1d5fa3;color:white;}
+  @media(max-width:420px){#tenorChoices{grid-template-columns:repeat(2,minmax(0,1fr));}.topbar{position:relative;}}
 </style>
 </head>
 <body>
@@ -492,7 +500,7 @@
           <span class="badge badge-soft" id="badgeTenorTop">Bulanan 3x</span>
         </div>
 
-        <div class="form-group">
+        <div class="form-group seller-only">
           <label for="inPokok">Harga Pokok / Modal Unit HP</label>
           <div class="input-wrap">
             <span class="prefix">Rp</span>
@@ -508,6 +516,9 @@
           </div>
         </div>
 
+        <div class="form-group seller-only"><label for="inCashPrice">Harga tunai (Rp; kosong = modal)</label><input class="std-input" id="inCashPrice" inputmode="numeric" placeholder="Sama dengan modal">
+        <label for="inExtraCost">Biaya usaha tambahan (Rp; ditanggung toko)</label><input class="std-input" id="inExtraCost" inputmode="numeric" value="0">
+        <label for="inExtraFee">Biaya tambahan dibayar pembeli di awal (Rp)</label><input class="std-input" id="inExtraFee" inputmode="numeric" value="0"></div>
         <div class="form-group">
           <label>Pilihan Tenor Cicilan</label>
           <div class="choice-3" id="tenorChoices">
@@ -517,9 +528,9 @@
             </div>
             <div class="choice-btn teal" data-tenor="mingguan">
               <strong>Mingguan (12x)</strong>
-              <span>12 Minggu</span>
+              <span>12 Minggu · contoh</span>
             </div>
-            <div class="choice-btn teal" data-tenor="custom">
+            <div class="choice-btn teal" data-tenor="bulanan6"><strong>Bulanan (6x)</strong><span>6 Bulan</span></div><div class="choice-btn teal" data-tenor="mingguan24"><strong>Mingguan (24x)</strong><span>24 Minggu · contoh</span></div><div class="choice-btn teal" data-tenor="custom">
               <strong>Custom</strong>
               <span>2 - 24x</span>
             </div>
@@ -547,13 +558,13 @@
         <div class="form-group seller-only">
           <label for="inMargin">Margin Keuntungan (%)</label>
           <div class="input-wrap">
-            <input type="number" id="inMargin" value="25" min="0" max="200" step="0.5">
+            <input type="number" id="inMargin" value="15" min="0" max="200" step="0.5">
             <span class="suffix">%</span>
           </div>
           <div class="pill-row" id="quickMargins">
-            <button type="button" class="pill" data-m="15">15%</button>
+            <button type="button" class="pill active" data-m="15">15%</button>
             <button type="button" class="pill" data-m="20">20%</button>
-            <button type="button" class="pill active" data-m="25">25%</button>
+            <button type="button" class="pill" data-m="25">25%</button>
             <button type="button" class="pill" data-m="30">30%</button>
             <button type="button" class="pill" data-m="35">35%</button>
           </div>
@@ -562,21 +573,21 @@
         <div class="form-group">
           <label>Skema Uang Muka (DP) & Biaya Admin</label>
           <div class="choice-3" id="schemeChoices">
-            <div class="choice-btn active" data-scheme="dp0">
+            <div class="choice-btn" data-scheme="dp0">
               <strong>DP 0%</strong>
               <span>Admin Rp 100rb</span>
             </div>
             <div class="choice-btn" data-scheme="dp20">
               <strong>DP 20%</strong>
-              <span>Admin Rp 50rb</span>
+              <span>Admin Rp 100rb</span>
             </div>
-            <div class="choice-btn" data-scheme="custom">
+            <div class="choice-btn active" data-scheme="custom">
               <strong>Custom</strong>
               <span>Atur DP & Admin</span>
             </div>
           </div>
 
-          <div class="sub-box hidden" id="customSchemeBox">
+          <div class="sub-box" id="customSchemeBox">
             <div class="radio-row" style="margin-bottom:8px;">
               <label><input type="radio" name="customDpMode" value="pct" checked> DP dalam Persen (%)</label>
               <label><input type="radio" name="customDpMode" value="rp"> DP dalam Rupiah (Rp)</label>
@@ -585,7 +596,7 @@
               <div id="wrapCustomDpPct">
                 <label for="inCustomDpPct">DP (%)</label>
                 <div class="input-wrap">
-                  <input type="number" id="inCustomDpPct" value="10" min="0" max="90" step="1">
+                  <input type="number" id="inCustomDpPct" value="20" min="0" max="100" step="1">
                   <span class="suffix">%</span>
                 </div>
               </div>
@@ -600,7 +611,7 @@
                 <label for="inCustomAdmin">Biaya Admin (Rp)</label>
                 <div class="input-wrap">
                   <span class="prefix">Rp</span>
-                  <input type="text" id="inCustomAdmin" inputmode="numeric" value="75.000">
+                  <input type="text" id="inCustomAdmin" inputmode="numeric" value="100.000">
                 </div>
               </div>
             </div>
@@ -610,7 +621,7 @@
             <label style="margin-bottom:4px;">Basis Hitung Margin (Saat DP &gt; 0):</label>
             <div class="radio-row">
               <label><input type="radio" name="marginBasis" value="sisa" checked> Dari Sisa Pokok</label>
-              <label><input type="radio" name="marginBasis" value="pokok"> Dari Harga Pokok Full</label>
+              <span>Margin hanya dari sisa pokok setelah DP.</span>
             </div>
           </div>
         </div>
@@ -660,7 +671,7 @@
             <div class="metric-sub" id="resAngsuranSub">Eksak: Rp 1.666.667</div>
           </div>
           <div class="metric-box green seller-only">
-            <div class="metric-lbl">Total Untung Bersih</div>
+            <div class="metric-lbl">Proyeksi keuntungan setelah biaya tercatat</div>
             <div class="metric-val" id="resUntung">Rp 1.101.000</div>
             <div class="metric-sub">
               <span class="badge badge-green" id="resRoi">ROI 28,2%</span>
@@ -675,13 +686,13 @@
         </div>
 
         <ul class="summary-list">
-          <li><span>Harga Unit HP</span><span id="detPokok">Rp 4.000.000</span></li>
+          <li><span>Harga Tunai HP</span><span id="detPokok">Rp 4.000.000</span></li>
           <li><span>Uang Muka (DP)</span><span id="detDp">Rp 0</span></li>
-          <li><span>Biaya Admin Awal</span><span id="detAdmin">Rp 100.000</span></li>
+          <li><span>Biaya Admin Awal</span><span id="detAdmin">Rp 100.000</span></li><li><span>Biaya tambahan pembeli</span><span id="detExtraFee"></span></li><li class="seller-only"><span>Keuntungan jual tunai</span><span id="detSaleProfit"></span></li><li class="seller-only"><span>Margin pembiayaan</span><span id="detFinanceProfit"></span></li>
           <li class="seller-only"><span>Modal Bersih Keluar Toko</span><span id="detModalKeluar" style="color:var(--primary);">Rp 3.900.000</span></li>
           <li class="seller-only"><span>Sisa Pokok Dibiayai</span><span id="detSisaPokok">Rp 4.000.000</span></li>
           <li><span id="lblDetTotalCicilan">Total Cicilan (3x Angsuran)</span><span id="detTotalCicilan">Rp 5.001.000</span></li>
-          <li class="seller-only"><span>Total Uang Masuk Toko</span><span id="detTotalMasuk" style="color:var(--success);">Rp 5.101.000</span></li>
+          <li><span>Total pembayaran pembeli</span><span id="detTotalMasuk" style="color:var(--success);">Rp 5.101.000</span></li>
         </ul>
 
         <!-- VISUAL COMPOSITION BAR (SELLER ONLY) -->
@@ -739,6 +750,7 @@
       </div>
     </div>
 
+    <div class="card"><div class="card-title">Perbandingan empat tenor</div><p style="font-size:.8rem;color:var(--muted)">Tarif contoh awal untuk tenor lain; tenor aktif memakai pengaturan saat ini. Cicilan terakhir menyesuaikan.</p><div class="table-wrap"><table><thead><tr><th>Tenor</th><th>Bayar awal</th><th>Reguler</th><th>Terakhir</th><th>Total bayar</th></tr></thead><tbody id="v2TenorComparison"></tbody></table></div></div>
     <!-- PERBANDINGAN ANTAR MARGIN (SELLER ONLY) -->
     <div class="card seller-only">
       <div class="card-title">
@@ -819,7 +831,7 @@
           <select id="catScheme" class="std-select">
             <option value="both" selected>DP 0% & DP 20%</option>
             <option value="dp0">DP 0% Saja (Admin 100rb)</option>
-            <option value="dp20">DP 20% Saja (Admin 50rb)</option>
+            <option value="dp20">DP 20% Saja (Admin 100rb)</option>
           </select>
         </div>
         <div class="seller-only">
@@ -829,7 +841,7 @@
             <span class="suffix">%</span>
           </div>
         </div>
-        <div>
+        <div class="seller-only">
           <label for="catAddPrice">Tambah Harga Custom (Rp)</label>
           <div style="display:flex; gap:6px;">
             <input type="text" id="catAddPrice" class="std-input" inputmode="numeric" placeholder="Misal: 2.450.000">
@@ -862,7 +874,7 @@
   <section class="tab-panel seller-only" id="tab-settings">
     <div class="grid-2">
       <div class="card">
-        <div class="card-title">Profil Usaha & Parameter Default</div>
+<div class="card-title">Profil Usaha & Parameter Default</div><label><input id="v2Dark" type="checkbox"> Mode gelap</label><p style="font-size:.8rem;margin:8px 0;">V2.0 RC1 — kandidat uji, belum Stable.</p>
         <div class="form-group">
           <label for="setStoreName">Nama Usaha / Toko</label>
           <input type="text" id="setStoreName" class="std-input" placeholder="Contoh: Kredit HP Amanah">
@@ -897,7 +909,7 @@
           <span>Keamanan & Kunci PIN Pembukuan</span>
           <span class="badge badge-warn" id="pinStatusBadge">NONAKTIF</span>
         </div>
-        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;" id="pinStatusDesc">
+<p style="font-size:.8rem;color:var(--warn);margin-bottom:8px">PIN lokal hanya membatasi tampilan; data browser dan cadangan tidak terenkripsi. Jangan simpan NIK atau data sensitif pada perangkat bersama.</p><p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;" id="pinStatusDesc">
           Aktifkan Kunci PIN (4 atau 6 angka) agar data pembukuan, pengaturan, dan tombol keluar dari Mode Pembeli tidak bisa dibuka orang lain.
         </p>
 
@@ -1147,7 +1159,10 @@
     if (unit === 'minggu') {
       d.setDate(d.getDate() + idx * 7);
     } else {
+      d.setDate(1);
       d.setMonth(d.getMonth() + idx);
+      const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+      d.setDate(Math.min(parts[2], last));
     }
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1244,7 +1259,7 @@
         deviceName: 'Samsung Galaxy A35 5G 8/256GB',
         notes: 'Contoh data sampel (DP 0%, Bulanan 3x)',
         startDate: start1,
-        pokok: 4000000,
+        pokok: 4000000, cashPrice: 0, extraCost: 0, extraFee: 0,
         dp: 0,
         dpPct: 0,
         admin: 100000,
@@ -1278,7 +1293,7 @@
   function defaultData() {
     return {
       settings: {
-        storeName: 'KreditHP Pro',
+        storeName: 'MYKA DIGITAL',
         storeWa: '',
         storeAddr: 'Indonesia',
         modalAwal: 10000000,
@@ -1295,7 +1310,7 @@
         }
       },
       catalogPrices: [1000000, 1500000, 2000000, 2500000, 3000000, 3500000, 4000000, 4500000, 5000000, 6000000],
-      contracts: createSampleContracts()
+      contracts: []
     };
   }
 
@@ -1316,8 +1331,14 @@
     }
   } catch (e) {}
 
+  function validDB(d){
+    const n=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+    const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x));
+    return !!(d&&d.settings&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&['pokok','dp','admin','marginPct','angsuran'].every(k=>n(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&n(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&n(i.penalty||0))));
+  }
+  function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function saveDB() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { alert("Data gagal disimpan. Segera ekspor backup, jangan tutup aplikasi."); }
   }
 
   // CALCULATOR STATE
@@ -1326,12 +1347,12 @@
     tenorMode: 'bulanan', // bulanan | mingguan | custom
     customTenorCount: 6,
     customTenorUnit: 'bulan',
-    marginPct: 25,
-    scheme: 'dp0', // dp0 | dp20 | custom
+    marginPct: 15,
+    scheme: 'custom', // dp0 | dp20 | custom
     customDpMode: 'pct', // pct | rp
-    customDpPct: 10,
+    customDpPct: 20,
     customDpRp: 500000,
-    customAdmin: 75000,
+    customAdmin: 100000,
     marginBasis: 'sisa', // sisa | pokok
     roundMode: 'nearest_1000', // nearest_1000 | ceil_1000 | none
     startDate: todayISO(),
@@ -1344,6 +1365,8 @@
   function getTenorInfo(modeOverride) {
     const m = modeOverride || calcState.tenorMode;
     if (m === 'bulanan') return { count: 3, unit: 'bulan', label: 'Bulanan (3 Bulan)', short: 'Bulanan 3x', per: 'Bulan' };
+    if (m === 'bulanan6') return {count:6,unit:'bulan',label:'Bulanan (6 Bulan)',short:'Bulanan 6x',per:'Bulan'};
+    if (m === 'mingguan24') return {count:24,unit:'minggu',label:'Mingguan (24 Minggu)',short:'Mingguan 24x',per:'Minggu'};
     if (m === 'mingguan') return { count: 12, unit: 'minggu', label: 'Mingguan (12 Minggu)', short: 'Mingguan 12x', per: 'Minggu' };
     const cnt = Math.min(24, Math.max(2, parseInt(calcState.customTenorCount, 10) || 6));
     const u = calcState.customTenorUnit === 'minggu' ? 'minggu' : 'bulan';
@@ -1357,12 +1380,12 @@
     }
     if (calcState.scheme === 'dp20') {
       const dp = Math.round(pokokVal * 0.2);
-      return { dp, dpPct: 20, admin: 50000, badge: 'DP 20% (Admin 50rb)' };
+      return { dp, dpPct: 20, admin: 100000, badge: 'DP 20% (Admin 100rb)' };
     }
     let dp = 0;
     let dpPct = 0;
     if (calcState.customDpMode === 'pct') {
-      dpPct = Math.min(90, Math.max(0, Number(calcState.customDpPct) || 0));
+      dpPct = Math.min(100, Math.max(0, Number(calcState.customDpPct) || 0));
       dp = Math.round(pokokVal * dpPct / 100);
     } else {
       dp = Math.min(pokokVal, Math.max(0, Number(calcState.customDpRp) || 0));
@@ -1372,44 +1395,45 @@
     return { dp, dpPct, admin, badge: `DP ${dpPct}% (Custom)` };
   }
 
-  function computeCalc(marginOverride, tenorOverride) {
-    const p = Math.max(0, Number(calcState.pokok) || 0);
-    const m = marginOverride !== undefined ? marginOverride : Math.max(0, Number(calcState.marginPct) || 0);
-    const t = getTenorInfo(tenorOverride);
-    const s = getSchemeInfo(p);
-
-    const sisaPokok = Math.max(0, p - s.dp);
-    const basis = (s.dp > 0 && calcState.marginBasis === 'pokok') ? p : sisaPokok;
-    const marginNominal = basis * (m / 100);
-    const totalCicilanRaw = sisaPokok + marginNominal;
-    const angsuranExact = totalCicilanRaw / t.count;
-
-    let angsuran = Math.round(angsuranExact);
-    if (calcState.roundMode === 'nearest_1000') angsuran = Math.round(angsuranExact / 1000) * 1000;
-    else if (calcState.roundMode === 'ceil_1000') angsuran = Math.ceil(angsuranExact / 1000) * 1000;
-
-    const totalCicilanBayar = angsuran * t.count;
-    const totalUangMasuk = s.dp + s.admin + totalCicilanBayar;
-    const totalUntung = totalUangMasuk - p;
-    const modalKeluar = Math.max(0, p - s.dp - s.admin);
-    const roi = modalKeluar > 0 ? (totalUntung / modalKeluar) * 100 : (p > 0 ? (totalUntung / p) * 100 : 0);
-    const bep = angsuran > 0 ? Math.ceil(modalKeluar / angsuran) : 0;
-    const penaltyRate = Number(db.settings.penaltyRate) || 0.5;
-    const dendaHarian = Math.round(angsuran * (penaltyRate / 100));
-
-    return {
-      p, m, t, ...s, sisaPokok, marginNominal, angsuranExact, angsuran,
-      totalCicilanBayar, totalUangMasuk, totalUntung, modalKeluar, roi, bep, dendaHarian
-    };
+  function makeSchedule(total, count, mode) {
+    let regular = Math.round(total/count);
+    if(mode==='nearest_1000') regular=Math.round(total/count/1000)*1000;
+    if(mode==='ceil_1000') regular=Math.ceil(total/count/1000)*1000;
+    regular=Math.max(0,Math.min(regular,Math.floor(total/(count-1))));
+    return Array.from({length:count},(_,i)=>i===count-1?total-regular*(count-1):regular);
+  }
+  function finance(p,cost,m,t,s,extraFee,roundMode,penaltyRate) {
+    const sisaPokok=Math.max(0,p-s.dp);
+    const marginNominal=Math.round(sisaPokok*m/100);
+    const totalCicilanBayar=sisaPokok+marginNominal;
+    const payments=makeSchedule(totalCicilanBayar,t.count,roundMode);
+    const angsuran=payments[0], last=payments[payments.length-1];
+    const totalUangMasuk=s.dp+s.admin+extraFee+totalCicilanBayar;
+    const totalUntung=totalUangMasuk-cost;
+    const initialBalance=s.dp+s.admin+extraFee-cost;
+    const modalKeluar=Math.max(0,-initialBalance);
+    const roi=cost>0?totalUntung/cost*100:0;
+    let balance=initialBalance,bep=balance>=0?0:null;
+    payments.forEach((a,i)=>{balance+=a;if(bep===null&&balance>=0)bep=i+1});
+    return {p,cost,m,t,...s,extraFee,sisaPokok,marginNominal,angsuranExact:totalCicilanBayar/t.count,angsuran,last,payments,totalCicilanBayar,totalUangMasuk,totalUntung,initialBalance,modalKeluar,roi,bep,dendaHarian:Math.round(angsuran*penaltyRate/100)};
+  }
+  function computeCalc(marginOverride, tenorOverride, preset=false) {
+    const p=Math.round(Math.max(0,Number(calcState.cashPrice||calcState.pokok)||0));
+    const cost=Math.round(Math.max(0,Number(calcState.pokok)||0)+Math.max(0,Number(calcState.extraCost)||0));
+    const t=getTenorInfo(tenorOverride);
+    const long=t.count===6&&t.unit==='bulan'||t.count===24&&t.unit==='minggu';
+    const m=marginOverride!==undefined?marginOverride:preset?(long?20:15):Math.min(200,Math.max(0,Number(calcState.marginPct)||0));
+    const s=preset?{dp:Math.round(p*(long?.3:.2)),dpPct:long?30:20,admin:100000,badge:'Contoh awal'}:getSchemeInfo(p);
+    return finance(p,cost,m,t,s,calcState.extraFee,calcState.roundMode,Math.max(0,Number(db.settings.penaltyRate)||0));
   }
 
   function renderSvgCurve(res) {
     const svg = document.getElementById('cashflowSvg');
     const pts = [];
-    let bal = -res.modalKeluar;
+    let bal = res.initialBalance;
     pts.push({ idx: 0, val: bal });
     for (let i = 1; i <= res.t.count; i++) {
-      bal += res.angsuran;
+      bal += res.payments[i-1];
       pts.push({ idx: i, val: bal });
     }
     const vals = pts.map(o => o.val);
@@ -1461,22 +1485,23 @@
     document.getElementById('resSchemeBadge').textContent = res.badge;
     document.getElementById('lblResAngsuran').textContent = `Angsuran / ${res.t.per} (${res.t.count}x)`;
     document.getElementById('resAngsuran').textContent = fmtRp(res.angsuran);
-    document.getElementById('resAngsuranSub').textContent = calcState.roundMode === 'none'
-      ? 'Hitungan eksak tanpa pembulatan'
-      : `Eksak: ${fmtRp(res.angsuranExact)} (dibulatkan)`;
+    document.getElementById('resAngsuranSub').textContent = `Reguler × ${res.t.count-1}; terakhir ${fmtRp(res.last)}`;
 
     document.getElementById('resUntung').textContent = fmtRp(res.totalUntung);
     document.getElementById('resRoi').textContent = `ROI ${res.roi.toFixed(1).replace('.', ',')}%`;
-    document.getElementById('resBep').textContent = res.bep === 0 ? 'Balik modal di awal' : `BEP: ${res.t.per} ke-${Math.min(res.bep, res.t.count)}`;
-    document.getElementById('svgBepTag').textContent = res.bep === 0 ? 'BEP di Awal' : `BEP ${res.t.per} ke-${Math.min(res.bep, res.t.count)}`;
+    document.getElementById('resBep').textContent = res.bep===null?"Belum balik modal":res.bep===0?"Balik modal di awal":`BEP: ${res.t.per} ke-${res.bep}`;
+    document.getElementById('svgBepTag').textContent = res.bep===null?'Belum BEP':res.bep===0?'BEP di awal':`BEP ${res.t.per} ke-${res.bep}`;
 
-    const bayarAwal = res.dp + res.admin;
+    const bayarAwal = res.dp + res.admin + res.extraFee;
     document.getElementById('resBayarAwal').textContent = fmtRp(bayarAwal);
-    document.getElementById('resBayarAwalSub').textContent = `DP ${fmtRp(res.dp)} + Admin ${fmtRp(res.admin)}`;
+    document.getElementById('resBayarAwalSub').textContent = `DP ${fmtRp(res.dp)} + Admin ${fmtRp(res.admin)} + Tambahan ${fmtRp(res.extraFee)}`;
 
     document.getElementById('detPokok').textContent = fmtRp(res.p);
     document.getElementById('detDp').textContent = fmtRp(res.dp);
     document.getElementById('detAdmin').textContent = fmtRp(res.admin);
+    document.getElementById('detExtraFee').textContent=fmtRp(res.extraFee);
+    document.getElementById('detSaleProfit').textContent=fmtRp(res.p-calcState.pokok);
+    document.getElementById('detFinanceProfit').textContent=fmtRp(res.marginNominal);
     document.getElementById('detModalKeluar').textContent = fmtRp(res.modalKeluar);
     document.getElementById('detSisaPokok').textContent = fmtRp(res.sisaPokok);
     document.getElementById('lblDetTotalCicilan').textContent = `Total Cicilan (${res.t.count}x Angsuran)`;
@@ -1510,7 +1535,7 @@
     document.getElementById('schedTitle').textContent = `Jadwal Jatuh Tempo Angsuran (${res.t.label})`;
     document.getElementById('schedCountBadge').textContent = `${res.t.count} Periode`;
 
-    let runBal = -res.modalKeluar;
+    let runBal = res.initialBalance;
     let beDone = runBal >= 0;
     const rowsHtml = [];
     rowsHtml.push(`
@@ -1524,7 +1549,7 @@
     `);
 
     for (let i = 1; i <= res.t.count; i++) {
-      runBal += res.angsuran;
+      runBal += res.payments[i-1];
       const justBe = !beDone && runBal >= 0;
       if (justBe) beDone = true;
       const due = addPeriodDate(calcState.startDate, i, res.t.unit);
@@ -1534,13 +1559,14 @@
           <td><strong>${res.t.per} ${i}</strong></td>
           <td>${fmtDateID(due)}</td>
           <td>${note}</td>
-          <td class="num" style="font-weight:700; color:var(--primary);">${fmtRp(res.angsuran)}</td>
+          <td class="num" style="font-weight:700; color:var(--primary);">${fmtRp(res.payments[i-1])}</td>
           <td class="num seller-only" style="color:${runBal < 0 ? '#b45309' : '#15803d'}; font-weight:700;">${fmtRp(runBal)}</td>
         </tr>
       `);
     }
     document.getElementById('scheduleBody').innerHTML = rowsHtml.join('');
 
+    document.getElementById('v2TenorComparison').innerHTML=['bulanan','bulanan6','mingguan','mingguan24'].map(mode=>{const q=computeCalc(undefined,mode,mode!==calcState.tenorMode);return `<tr><td>${q.t.short}</td><td>${fmtRp(q.dp+q.admin+q.extraFee)}</td><td>${fmtRp(q.angsuran)}</td><td>${fmtRp(q.last)}</td><td>${fmtRp(q.totalUangMasuk)}</td></tr>`}).join('');
     // Comparison table
     document.getElementById('colCompActive').textContent = `Aktif (${res.t.short})`;
     const tiers = [15, 20, 25, 30, 35];
@@ -1596,10 +1622,10 @@
     const totalPenalty = c.installments.filter(x => x.paid).reduce((a, b) => a + (b.penalty || 0), 0);
     const totalTagihanCicilan = c.installments.reduce((a, b) => a + b.amount, 0);
     const sisaTagihan = Math.max(0, totalTagihanCicilan - paidCicilan);
-    const modalKeluar = Math.max(0, c.pokok - c.dp - c.admin);
-    const uangMasukSaatIni = c.dp + c.admin + paidCicilan + totalPenalty;
+    const modalKeluar = c.pokok - c.dp - c.admin - (c.extraFee||0);
+    const uangMasukSaatIni = c.dp + c.admin + (c.extraFee||0) + paidCicilan + totalPenalty;
     const untungTerealisasi = Math.max(0, uangMasukSaatIni - c.pokok);
-    const proyeksiUntung = (c.dp + c.admin + totalTagihanCicilan + totalPenalty) - c.pokok;
+    const proyeksiUntung = (c.dp + c.admin + (c.extraFee||0) + totalTagihanCicilan + totalPenalty) - c.pokok;
     const isLunas = paidCount === totalCount;
     const hasOverdue = c.installments.some(x => !x.paid && x.dueDate < today);
     const nextUnpaid = c.installments.find(x => !x.paid);
@@ -1672,7 +1698,7 @@
           ? `Lunas (${fmtDateID(inst.paidDate)})${inst.penalty > 0 ? ' +Denda ' + fmtNum(inst.penalty) : ''}`
           : (isLate ? `Telat! (${fmtDateID(inst.dueDate)})` : `Jatuh tempo ${fmtDateID(inst.dueDate)}`);
         return `
-          <button type="button" class="inst-pill ${cls}" data-cid="${c.id}" data-ino="${inst.no}">
+          <button type="button" class="inst-pill ${cls}" data-cid="${esc(c.id)}" data-ino="${inst.no}">
             <strong>${unitLbl} #${inst.no} — ${fmtRp(inst.amount)}</strong>
             <span style="color:${inst.paid ? '#15803d' : (isLate ? '#b91c1c' : '#64748b')};">${statusTxt}</span>
           </button>
@@ -1684,12 +1710,12 @@
           <div class="contract-head">
             <div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong style="font-size:0.98rem; color:var(--primary);">${c.buyerName}</strong>
+                <strong style="font-size:0.98rem; color:var(--primary);">${esc(c.buyerName)}</strong>
                 ${badge}
-                <span style="font-size:0.74rem; color:var(--muted);">${c.id}</span>
+                <span style="font-size:0.74rem; color:var(--muted);">${esc(c.id)}</span>
               </div>
-              <div class="contract-meta">${c.deviceName} &bull; Pokok ${fmtRp(c.pokok)} &bull; DP ${fmtRp(c.dp)} &bull; Admin ${fmtRp(c.admin)} &bull; Margin ${c.marginPct}%</div>
-              ${c.notes ? `<div class="contract-meta">Catatan: ${c.notes}</div>` : ''}
+              <div class="contract-meta">${esc(c.deviceName)} &bull; Pokok ${fmtRp(c.pokok)} &bull; DP ${fmtRp(c.dp)} &bull; Admin ${fmtRp(c.admin)} &bull; Margin ${c.marginPct}%</div>
+              ${c.notes ? `<div class="contract-meta">Catatan: ${esc(c.notes)}</div>` : ''}
             </div>
             <div style="text-align:right;">
               <div style="font-size:0.78rem; color:var(--muted);">Progres: <b>${s.paidCount}/${s.totalCount}</b> (${pct}%)</div>
@@ -1703,10 +1729,10 @@
           <div class="inst-grid">${pillsHtml}</div>
 
           <div class="contract-actions">
-            <button type="button" class="btn btn-wa btn-sm" data-action="tagih" data-cid="${c.id}">Tagih WA</button>
-            <button type="button" class="btn btn-outline btn-sm" data-action="kuitansi" data-cid="${c.id}">Cetak Kuitansi</button>
-            <button type="button" class="btn btn-outline btn-sm" data-action="copy-kuitansi" data-cid="${c.id}">Salin Kuitansi WA</button>
-            <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-cid="${c.id}" style="margin-left:auto;">Hapus</button>
+            <button type="button" class="btn btn-wa btn-sm" data-action="tagih" data-cid="${esc(c.id)}">Tagih WA</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="kuitansi" data-cid="${esc(c.id)}">Cetak Kuitansi</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="copy-kuitansi" data-cid="${esc(c.id)}">Salin Kuitansi WA</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-cid="${esc(c.id)}" style="margin-left:auto;">Hapus</button>
           </div>
         </div>
       `;
@@ -1751,12 +1777,12 @@
       const diffMs = new Date(today) - new Date(inst.dueDate);
       defaultLate = Math.max(0, Math.floor(diffMs / 86400000));
     }
-    const rate = Number(db.settings.penaltyRate) || 0.5;
-    const defaultPenalty = inst.paid ? (inst.penalty || 0) : Math.round(inst.amount * (rate / 100) * defaultLate);
+    const rate = Math.max(0,Number(db.settings.penaltyRate)||0);
+    const defaultPenalty = inst.paid ? (inst.penalty || 0) : 0;
 
     document.getElementById('payModalTitle').textContent = `Angsuran ke-${inst.no} — ${c.buyerName}`;
     document.getElementById('payModalInfo').innerHTML = `
-      <div>Unit: <strong>${c.deviceName}</strong></div>
+      <div>Unit: <strong>${esc(c.deviceName)}</strong></div>
       <div>Jatuh Tempo: <strong>${fmtDateID(inst.dueDate)}</strong></div>
       <div>Pokok Angsuran: <strong>${fmtRp(inst.amount)}</strong> (Denda ${String(rate).replace('.', ',')}%/hari)</div>
     `;
@@ -1789,7 +1815,7 @@
     if (s.nextUnpaid.dueDate < today) {
       lateDays = Math.max(0, Math.floor((new Date(today) - new Date(s.nextUnpaid.dueDate)) / 86400000));
     }
-    const rate = Number(db.settings.penaltyRate) || 0.5;
+    const rate = Math.max(0,Number(db.settings.penaltyRate)||0);
     const denda = Math.round(s.nextUnpaid.amount * (rate / 100) * lateDays);
     const total = s.nextUnpaid.amount + denda;
     const unitLbl = c.tenorUnit === 'minggu' ? 'Minggu' : 'Bulan';
@@ -1802,8 +1828,8 @@
     ];
     if (lateDays > 0) {
       lines.push(`• Keterlambatan: ${lateDays} hari`);
-      lines.push(`• Denda (${String(rate).replace('.', ',')}%/hari): ${fmtRp(denda)}`);
-      lines.push(`• *Total Bayar: ${fmtRp(total)}*`);
+      lines.push(`• Simulasi denda (belum dibebankan): ${fmtRp(denda)}`);
+      lines.push(`• *Angsuran terjadwal: ${fmtRp(s.nextUnpaid.amount)}*`);
     }
     lines.push('', 'Mohon konfirmasi bukti transfer jika sudah melakukan pembayaran. Terima kasih.');
     const msg = lines.join('\n');
@@ -1832,7 +1858,7 @@
         : `Pembayaran: DP + Admin Awal (${fmtDateID(c.startDate)})`,
       lastPaid
         ? `Nominal: *${fmtRp(lastPaid.amount + (lastPaid.penalty || 0))}*${lastPaid.penalty > 0 ? ' (termasuk denda ' + fmtRp(lastPaid.penalty) + ')' : ''}`
-        : `Nominal: *${fmtRp(c.dp + c.admin)}*`,
+        : `Nominal: *${fmtRp(c.dp + c.admin + (c.extraFee||0))}*`,
       `Progres: ${s.paidCount}/${s.totalCount} angsuran | Sisa: ${fmtRp(s.sisaTagihan)}`,
       `Status: *${s.isLunas ? 'LUNAS' : 'TERIMA KASIH'}*`
     ];
@@ -1846,18 +1872,18 @@
     const pa = document.getElementById('printArea');
     pa.innerHTML = `
       <h2>KUITANSI PEMBAYARAN ANGSURAN</h2>
-      <div class="p-sub">${db.settings.storeName} ${db.settings.storeAddr ? '— ' + db.settings.storeAddr : ''} ${db.settings.storeWa ? '| WA: ' + db.settings.storeWa : ''}</div>
+      <div class="p-sub">${esc(db.settings.storeName)} ${db.settings.storeAddr ? '— ' + esc(db.settings.storeAddr) : ''} ${db.settings.storeWa ? '| WA: ' + esc(db.settings.storeWa) : ''}</div>
       <table>
-        <tr><th style="width:34%;">No. Kontrak</th><td>${c.id}</td></tr>
-        <tr><th>Nama Pembeli</th><td>${c.buyerName} (${c.buyerWa || '-'})</td></tr>
-        <tr><th>Unit HP</th><td>${c.deviceName}</td></tr>
+        <tr><th style="width:34%;">No. Kontrak</th><td>${esc(c.id)}</td></tr>
+        <tr><th>Nama Pembeli</th><td>${esc(c.buyerName)} (${esc(c.buyerWa || '-')})</td></tr>
+        <tr><th>Unit HP</th><td>${esc(c.deviceName)}</td></tr>
         <tr><th>Pembayaran Terakhir</th><td>${lastPaid ? `Angsuran ke-${lastPaid.no} — Tanggal ${fmtDateID(lastPaid.paidDate)}` : `DP + Biaya Admin (${fmtDateID(c.startDate)})`}</td></tr>
-        <tr><th>Nominal Diterima</th><td><strong>${lastPaid ? fmtRp(lastPaid.amount + (lastPaid.penalty || 0)) : fmtRp(c.dp + c.admin)}</strong></td></tr>
+        <tr><th>Nominal Diterima</th><td><strong>${lastPaid ? fmtRp(lastPaid.amount + (lastPaid.penalty || 0)) : fmtRp(c.dp + c.admin + (c.extraFee||0))}</strong></td></tr>
         <tr><th>Progres Cicilan</th><td>${s.paidCount} dari ${s.totalCount} angsuran (${s.isLunas ? 'LUNAS' : 'Sisa Tagihan ' + fmtRp(s.sisaTagihan)})</td></tr>
       </table>
       <div class="sig-grid">
-        <div><div>Pembeli,</div><div class="sig-space"></div><div>(${c.buyerName})</div></div>
-        <div><div>Penerima / Toko,</div><div class="sig-space"></div><div>(${db.settings.storeName})</div></div>
+        <div><div>Pembeli,</div><div class="sig-space"></div><div>(${esc(c.buyerName)})</div></div>
+        <div><div>Penerima / Toko,</div><div class="sig-space"></div><div>(${esc(db.settings.storeName)})</div></div>
       </div>
     `;
     window.print();
@@ -1868,21 +1894,21 @@
     const rate = String(db.settings.penaltyRate).replace('.', ',');
     const schedRows = Array.from({length: res.t.count}, (_, idx) => {
       const i = idx + 1;
-      return `<tr><td>Angsuran ke-${i}</td><td>${fmtDateID(addPeriodDate(calcState.startDate, i, res.t.unit))}</td><td style="text-align:right;">${fmtRp(res.angsuran)}</td><td>[ &nbsp;&nbsp; ] Lunas</td></tr>`;
+      return `<tr><td>Angsuran ke-${i}</td><td>${fmtDateID(addPeriodDate(calcState.startDate, i, res.t.unit))}</td><td style="text-align:right;">${fmtRp(res.payments[idx])}</td><td>[ &nbsp;&nbsp; ] Lunas</td></tr>`;
     }).join('');
 
     const pa = document.getElementById('printArea');
     pa.innerHTML = `
       <h2>NOTA & SURAT PERJANJIAN KREDIT HP</h2>
-      <div class="p-sub">${db.settings.storeName} ${db.settings.storeAddr ? '— ' + db.settings.storeAddr : ''} ${db.settings.storeWa ? '| WA: ' + db.settings.storeWa : ''}</div>
+      <div class="p-sub">${esc(db.settings.storeName)} ${db.settings.storeAddr ? '— ' + esc(db.settings.storeAddr) : ''} ${db.settings.storeWa ? '| WA: ' + esc(db.settings.storeWa) : ''}</div>
       <p>Pada tanggal <b>${fmtDateID(calcState.startDate)}</b>, telah disepakati transaksi pembelian handphone secara kredit dengan rincian berikut:</p>
       <table>
         <tr><th style="width:35%;">Nama Pembeli / No. KTP</th><td>.......................................................................</td></tr>
         <tr><th>No. HP / Alamat</th><td>.......................................................................</td></tr>
         <tr><th>Tipe HP / IMEI</th><td>.......................................................................</td></tr>
         <tr><th>Harga Unit</th><td>${fmtRp(res.p)}</td></tr>
-        <tr><th>Uang Muka (DP ${res.dpPct}%) + Admin</th><td>${fmtRp(res.dp)} + ${fmtRp(res.admin)} = <b>${fmtRp(res.dp + res.admin)}</b></td></tr>
-        <tr><th>Skema Cicilan</th><td><b>${res.t.count}x ${res.t.per}an — ${fmtRp(res.angsuran)} / ${res.t.per}</b></td></tr>
+        <tr><th>Uang Muka (DP ${res.dpPct}%) + Admin</th><td>${fmtRp(res.dp)} + ${fmtRp(res.admin)} = <b>${fmtRp(res.dp + res.admin + res.extraFee)}</b></td></tr>
+        <tr><th>Skema Cicilan</th><td><b>${res.t.count-1}x ${fmtRp(res.angsuran)}; terakhir ${fmtRp(res.last)}</b></td></tr>
       </table>
       <p><b>Jadwal Jatuh Tempo Pembayaran:</b></p>
       <table>
@@ -1892,13 +1918,13 @@
       <p><b>Ketentuan Singkat:</b></p>
       <ol style="padding-left:18px; margin-bottom:10px;">
         <li>Pembeli wajib melunasi angsuran tepat waktu sesuai jadwal di atas.</li>
-        <li>Keterlambatan pembayaran dikenakan denda sebesar <b>${rate}% per hari</b> (${fmtRp(res.dendaHarian)}/hari) dari nominal angsuran tertunggak.</li>
+        <li>Denda hanya dapat diterapkan berdasarkan persetujuan yang berlaku; simulasi sebesar <b>${rate}% per hari</b> (${fmtRp(res.dendaHarian)}/hari) dari nominal angsuran tertunggak.</li>
         <li>Selama cicilan belum lunas, unit HP tidak diperkenankan dijual, digadaikan, atau dipindahtangankan kepada pihak ketiga.</li>
-        <li>Persyaratan administrasi: ${db.settings.syarat}.</li>
+        <li>Persyaratan administrasi: ${esc(db.settings.syarat)}.</li>
       </ol>
       <div class="sig-grid">
         <div><div>Pihak Pembeli,</div><div class="sig-space"></div><div>( ........................................ )</div></div>
-        <div><div>Pihak Toko / Penjual,</div><div class="sig-space"></div><div>(${db.settings.storeName})</div></div>
+        <div><div>Pihak Toko / Penjual,</div><div class="sig-space"></div><div>(${esc(db.settings.storeName)})</div></div>
       </div>
     `;
     window.print();
@@ -1907,11 +1933,11 @@
   // ===================== CATALOG RENDER =====================
   function calcCatalogItem(price, marginPct, isDp20, count) {
     const dp = isDp20 ? Math.round(price * 0.2) : 0;
-    const admin = isDp20 ? 50000 : 100000;
+    const admin = 100000;
     const sisa = price - dp;
-    const angs = Math.round(((sisa * (1 + marginPct / 100)) / count) / 1000) * 1000;
-    const untung = (dp + admin + angs * count) - price;
-    return { dp, admin, angs, untung };
+    const total=sisa+Math.round(sisa*marginPct/100);const payments=makeSchedule(total,count,"nearest_1000");
+    const angs=payments[0],last=payments[count-1];const untung=dp+admin+total-price;
+    return {dp,admin,angs,last,untung};
   }
 
   function renderCatalog() {
@@ -1932,7 +1958,7 @@
           <td class="num">${fmtRp(d2Bln.angs)}</td>
           <td class="num">${fmtRp(d2Mgg.angs)}</td>
           <td class="num seller-only" style="color:var(--success); font-weight:700;">${fmtRp(d0Bln.untung)}</td>
-          <td><button type="button" class="btn btn-outline btn-sm" data-del-price="${p}">Hapus</button></td>
+          <td class="seller-only"><button type="button" class="btn btn-outline btn-sm" data-del-price="${p}">Hapus</button></td>
         </tr>
       `;
     }).join('');
@@ -1940,6 +1966,7 @@
     tbody.querySelectorAll('[data-del-price]').forEach(btn => {
       btn.addEventListener('click', () => {
         const val = parseInt(btn.dataset.delPrice, 10);
+        if(buyerMode||!confirm('Hapus harga katalog ini?'))return;
         db.catalogPrices = db.catalogPrices.filter(x => x !== val);
         saveDB();
         renderCatalog();
@@ -1962,16 +1989,16 @@
       prices.forEach(p => {
         const b = calcCatalogItem(p, marginPct, false, 3);
         const m = calcCatalogItem(p, marginPct, false, 12);
-        lines.push(`• Harga ${fmtRp(p)} → *${fmtRp(b.angs)}/bln* (3x) | *${fmtRp(m.angs)}/mgg* (12x)`);
+        lines.push(`• Harga ${fmtRp(p)} → *${fmtRp(b.angs)}/bln* (2x + terakhir ${fmtRp(b.last)}) | *${fmtRp(m.angs)}/mgg* (11x + terakhir ${fmtRp(m.last)})`);
       });
       lines.push('');
     }
     if (scheme === 'both' || scheme === 'dp20') {
-      lines.push('*PAKET DP 20% (Biaya Admin Rp 50.000)*');
+      lines.push('*PAKET DP 20% (Biaya Admin Rp 100.000)*');
       prices.forEach(p => {
         const b = calcCatalogItem(p, marginPct, true, 3);
         const m = calcCatalogItem(p, marginPct, true, 12);
-        lines.push(`• Harga ${fmtRp(p)} (DP ${fmtRp(b.dp)}) → *${fmtRp(b.angs)}/bln* (3x) | *${fmtRp(m.angs)}/mgg* (12x)`);
+        lines.push(`• Harga ${fmtRp(p)} (DP ${fmtRp(b.dp)}) → *${fmtRp(b.angs)}/bln* (2x + terakhir ${fmtRp(b.last)}) | *${fmtRp(m.angs)}/mgg* (11x + terakhir ${fmtRp(m.last)})`);
       });
       lines.push('');
     }
@@ -1994,6 +2021,7 @@
 
   // ===================== NAVIGATION & EVENTS =====================
   function switchTab(tabName) {
+    if(buyerMode && ['book','settings'].includes(tabName))return;
     if ((tabName === 'book' || tabName === 'settings') && isPinRequiredNow()) {
       const label = tabName === 'book' ? 'Pembukuan Cicilan' : 'Pengaturan & Backup';
       requestPinUnlock(`Masukkan PIN untuk membuka ${label}`, () => doSwitchTab(tabName), true);
@@ -2049,6 +2077,10 @@
 
   // Calc input listeners
   document.getElementById('inStartDate').value = calcState.startDate;
+  for(const [id,key] of [['inCashPrice','cashPrice'],['inExtraCost','extraCost'],['inExtraFee','extraFee']]) document.getElementById(id).addEventListener('input',e=>{calcState[key]=parseDigits(e.target.value);e.target.value=calcState[key]?fmtNum(calcState[key]):'';renderCalc()});
+  document.getElementById('v2Dark').checked=localStorage.getItem('kredithp_theme')==='dark';
+  document.body.classList.toggle('dark',document.getElementById('v2Dark').checked);
+  document.getElementById('v2Dark').addEventListener('change',e=>{document.body.classList.toggle('dark',e.target.checked);localStorage.setItem('kredithp_theme',e.target.checked?'dark':'light')});
   document.getElementById('inPokok').addEventListener('input', e => {
     const v = parseDigits(e.target.value);
     calcState.pokok = v;
@@ -2071,6 +2103,7 @@
       document.querySelectorAll('#tenorChoices .choice-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       calcState.tenorMode = b.dataset.tenor;
+      if(calcState.tenorMode!=='custom'){const long=['bulanan6','mingguan24'].includes(calcState.tenorMode);calcState.marginPct=long?20:15;calcState.scheme='custom';calcState.customDpMode='pct';calcState.customDpPct=long?30:20;document.getElementById('inMargin').value=calcState.marginPct;document.getElementById('inCustomDpPct').value=calcState.customDpPct;document.querySelector('input[name="customDpMode"][value="pct"]').checked=true;document.getElementById('wrapCustomDpPct').classList.remove('hidden');document.getElementById('wrapCustomDpRp').classList.add('hidden');document.querySelectorAll('#schemeChoices .choice-btn').forEach(x=>x.classList.toggle('active',x.dataset.scheme==='custom'));document.getElementById('customSchemeBox').classList.remove('hidden');syncMarginPills();}
       document.getElementById('customTenorBox').classList.toggle('hidden', calcState.tenorMode !== 'custom');
       renderCalc();
     });
@@ -2165,8 +2198,11 @@
       `Harga Unit: ${fmtRp(res.p)}`,
       `DP (${res.dpPct}%): ${fmtRp(res.dp)}`,
       `Biaya Admin: ${fmtRp(res.admin)}`,
-      `Total Bayar Awal: *${fmtRp(res.dp + res.admin)}*`,
-      `Angsuran / ${res.t.per} (${res.t.count}x): *${fmtRp(res.angsuran)}*`,
+      `Total Bayar Awal: *${fmtRp(res.dp + res.admin + res.extraFee)}*`,
+      `Angsuran reguler (${res.t.count-1}x): *${fmtRp(res.angsuran)}*`,
+      `Angsuran terakhir: ${fmtRp(res.last)}`,
+      `Biaya tambahan awal: ${fmtRp(res.extraFee)}`,
+      `Total pembayaran: ${fmtRp(res.totalUangMasuk)}`,
       '',
       `Syarat: ${db.settings.syarat}.`
     ];
@@ -2186,7 +2222,7 @@
     const res = computeCalc();
     document.getElementById('savePreviewBox').innerHTML = `
       <strong>Ringkasan Akad:</strong> Pokok ${fmtRp(res.p)} | DP ${fmtRp(res.dp)} | Admin ${fmtRp(res.admin)} |
-      <strong>${res.t.count}x ${fmtRp(res.angsuran)}/${res.t.per}</strong> (Margin ${res.m}%)
+      <strong>${res.t.count-1}x ${fmtRp(res.angsuran)}/${res.t.per} + terakhir ${fmtRp(res.last)}</strong> (Margin ${res.m}%)
     `;
     document.getElementById('mBuyerName').value = '';
     document.getElementById('mBuyerWa').value = '';
@@ -2207,21 +2243,22 @@
     const installments = Array.from({length: res.t.count}, (_, idx) => ({
       no: idx + 1,
       dueDate: addPeriodDate(calcState.startDate, idx + 1, res.t.unit),
-      amount: res.angsuran,
+      amount: res.payments[idx],
       paid: false,
       paidDate: '',
       lateDays: 0,
       penalty: 0
     }));
     const newContract = {
-      id: 'KHP-' + String(Date.now()).slice(-5),
+      id: 'KHP-' + crypto.randomUUID(),
       buyerName,
       buyerWa: document.getElementById('mBuyerWa').value.trim(),
       buyerNik: document.getElementById('mBuyerNik').value.trim(),
       deviceName,
       notes: document.getElementById('mNotes').value.trim(),
       startDate: calcState.startDate,
-      pokok: res.p,
+      pokok: res.cost,
+      cashPrice: res.p, extraFee: res.extraFee,
       dp: res.dp,
       dpPct: res.dpPct,
       admin: res.admin,
@@ -2231,6 +2268,7 @@
       angsuran: res.angsuran,
       installments
     };
+    if(res.p<=0||res.cost<=0){showToast('Harga modal dan tunai harus positif');return;}
     db.contracts.unshift(newContract);
     saveDB();
     document.getElementById('modalSave').classList.remove('open');
@@ -2252,8 +2290,8 @@
     const inst = c && c.installments.find(x => x.no === activePayTarget.instNo);
     if (!inst) return;
     const days = Math.max(0, parseInt(e.target.value, 10) || 0);
-    const rate = Number(db.settings.penaltyRate) || 0.5;
-    document.getElementById('mPayPenalty').value = fmtNum(Math.round(inst.amount * (rate / 100) * days));
+    const rate = Math.max(0,Number(db.settings.penaltyRate)||0);
+    // Denda hanya dicatat jika pemilik mengisi nominal secara eksplisit.
     updatePayModalTotal();
   });
 
@@ -2361,6 +2399,9 @@
       try {
         const parsed = JSON.parse(ev.target.result);
         if (!parsed.settings || !Array.isArray(parsed.contracts)) throw new Error('Invalid');
+        if(!confirm("Pulihkan backup dan ganti data saat ini? Cadangkan data lama terlebih dahulu."))return;
+        if(!validDB(parsed))throw Error("Invalid backup");
+        localStorage.setItem(STORAGE_KEY+"_pre_restore",JSON.stringify(db));
         db = parsed;
         saveDB();
         renderSettings();
@@ -2386,7 +2427,7 @@
         `${c.tenorCount} ${c.tenorUnit}`, c.angsuran,
         `${s.paidCount}/${s.totalCount}`, s.sisaTagihan, s.totalPenalty,
         s.proyeksiUntung, s.isLunas ? 'LUNAS' : (s.hasOverdue ? 'TERLAMBAT' : 'AKTIF')
-      ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',');
+      ].map(val => `"${String(typeof val==='string'&&/^[=+@\-\t\r]/.test(val)?"'"+val:val??'').replace(/"/g, '""')}"`).join(',');
     });
     const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2400,6 +2441,7 @@
   });
 
   document.getElementById('btnRestoreSample').addEventListener('click', () => {
+    if(!confirm("Ganti seluruh kontrak dengan data sampel? Ekspor backup terlebih dahulu."))return;
     db.contracts = createSampleContracts();
     saveDB();
     renderBookkeeping();
