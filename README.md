@@ -1,0 +1,25 @@
+# MYKA DIGITAL Kredit HP Pro — V2.0 RC1
+
+Status: kandidat pengujian, bukan Stable. Website produksi tetap pada main sampai semua gate lulus. Backup kode lama: branch backup/pre-v2. Jangan menaruh backup pelanggan dalam repo publik.
+
+## Penggunaan
+- Isi modal dan harga tunai (kosong berarti sama dengan modal). Biaya toko mengurangi proyeksi laba; biaya tambahan pembeli dibayar saat akad.
+- Pilih 3/6 bulan atau 12/24 minggu (mingguan contoh); custom 2–24. DP dan margin disimpan per tenor selama sesi. Admin standar Rp100.000; pilih Custom untuk mengubah.
+- Margin sekali dari harga tunai dikurangi DP; angsuran terakhir menyesuaikan agar total tetap. Tanggal akad adalah periode 0; angsuran pertama satu periode sesudahnya.
+- ROI = proyeksi laba / total biaya tercatat. BEP berbasis arus kas kumulatif. Proyeksi bukan laba akuntansi lengkap bila ada biaya lain yang belum dicatat.
+- Pembukuan menggunakan kontrak lama, pembayaran penuh per angsuran, dan laporan arus kas menurut tanggal akad/pembayaran. Daftar pelanggan diturunkan dari kontrak (nama+WA); stok katalog diatur manual.
+- Katalog produk menyimpan nama, merek, tipe, spesifikasi, harga, stok dan foto lokal hingga 200 KB. Simulasi tidak mengurangi stok.
+- Backup JSON sebelum pembaruan; simpan di tempat pribadi dan aman. Pemulihan mengganti data setelah konfirmasi dan menyimpan salinan sebelumnya di browser. Migrasi mempertahankan key penyimpanan lama dan tidak menghitung ulang kontrak historis.
+- PIN lokal dan mode pembeli hanya melindungi tampilan; bukan autentikasi server atau enkripsi. Hindari NIK/data sensitif, perangkat bersama, dan pengiriman backup melalui chat.
+- PWA: buka Chrome pada HTTPS, tambahkan ke layar utama. Versi baru menawarkan pemuatan ulang; simpan pekerjaan terlebih dahulu.
+
+## Changelog RC1
+Rumus biaya dan pembulatan, tanggal akhir bulan, empat tenor dan pengaturan per sesi, laporan periodik, katalog produk, mode gelap, pembatasan mode pembeli, validasi impor, konfirmasi pemulihan/sampel, mitigasi XSS/CSV injection, cache PWA terbatas pada aset aplikasi.
+
+## Gate sebelum Stable
+1. node tests/finance.cjs
+2. python -m http.server 8765 + python tests/browser.py (Playwright Chromium).
+3. Uji nyata Chrome Android: instal PWA, offline, ekspor/cetak PDF, WA tanpa kirim otomatis, PIN, backup produksi/restore di profil uji, layout dan data lama.
+4. Audit keamanan dan hasil migrasi data nyata tanpa membagikan backup. Publikasi hanya setelah gate penting lulus.
+
+Batasan: localStorage bukan database terenkripsi, kuota foto terbatas, laporan hanya arus kas kontrak tercatat, belum mendukung pembayaran parsial atau sinkronisasi perangkat. Tarif denda adalah simulasi; nominal nyata harus diputuskan pemilik sesuai kesepakatan dan aturan yang berlaku.
