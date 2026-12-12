@@ -15,7 +15,7 @@ with sync_playwright() as p:
     page.goto(URL)
     page.evaluate("localStorage.setItem('kredithp_pro_v1_data','PRODUCTION_SENTINEL')")
     page.reload()
-    expect(page.get_by_role("status")).to_contain_text("VERSI UJI RC2")
+    expect(page.get_by_role("status")).to_contain_text("VERSI UJI RC3")
     page.locator("#inPokok").fill("5000000")
     expect(page.locator("#detTotalMasuk")).to_have_text("Rp 5.700.000")
     expect(page.locator("#resAngsuran")).to_have_text("Rp 1.533.000")
@@ -30,6 +30,17 @@ with sync_playwright() as p:
     page.locator("#tenorChoices [data-tenor='bulanan']").click()
     expect(page.locator("#inMargin")).to_have_value("18")
     page.locator("#inMargin").fill("15")
+    page.locator("#inScheduleMode").select_option("semi")
+    page.locator("#inFirstDue").fill("2026-02-05")
+    expect(page.locator("#scheduleBody")).to_contain_text("5 Mar 2026")
+    page.locator("#inScheduleMode").select_option("manual")
+    page.locator("#manualDueFields input").nth(1).fill("2026-02-05")
+    expect(page.locator("#scheduleError")).to_contain_text("berurutan")
+    expect(page.locator("#btnOpenSaveModal")).to_be_disabled()
+    page.locator("#manualDueFields input").nth(1).fill("2026-03-10")
+    page.locator("#manualDueFields input").nth(2).fill("2026-04-15")
+    expect(page.locator("#scheduleBody")).to_contain_text("10 Mar 2026")
+    expect(page.locator("#detTotalMasuk")).to_have_text("Rp 5.700.000")
     page.locator("#btnOpenSaveModal").click()
     page.locator("#mBuyerName").fill("PELANGGAN UJI <b>aman</b>")
     page.locator("#mDeviceName").fill("HP Uji")
@@ -40,6 +51,25 @@ with sync_playwright() as p:
     expect(page.locator("#mPayPenalty")).to_have_value("0")
     page.locator("#btnConfirmPay").click()
     expect(page.locator("#kpiPiutang")).to_contain_text("3.067.000")
+    before=page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).contracts[0]",KEY)
+    page.locator("[data-action='schedule']").click()
+    expect(page.locator("#editScheduleFields input").first).to_be_disabled()
+    page.locator("#editScheduleFields input").nth(1).fill("2026-03-20")
+    page.locator("#editScheduleReason").fill("Kesepakatan uji")
+    page.locator("#saveScheduleEdit").click()
+    expect(page.locator("#contractsList")).to_contain_text("20 Mar 2026")
+    after=page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).contracts[0]",KEY)
+    assert before["installments"][0]==after["installments"][0]
+    assert [i["amount"] for i in before["installments"]]==[i["amount"] for i in after["installments"]]
+    assert after["scheduleHistory"][0]["changes"][0]["after"]=="2026-03-20"
+    expect(page.locator("#kpiPiutang")).to_contain_text("3.067.000")
+    page.locator("#v2ReportDate").fill("2026-03-01")
+    with page.expect_download() as due:
+        page.locator("#v3DueCsv").click()
+    assert "2026-03-20" in Path(due.value.path()).read_text()
+    page.evaluate("window.print=()=>{}")
+    page.locator("[data-action='print-schedule']").click()
+    expect(page.locator("#printArea")).to_contain_text("20 Mar 2026")
     page.locator("#v2ReportDate").fill("2026-01-31")
     with page.expect_download() as d:
         page.locator("#v2ReportCsv").click()
@@ -67,6 +97,7 @@ with sync_playwright() as p:
         page.locator("#btnExportJson").click()
     backup=json.loads(Path(d.value.path()).read_text())
     assert len(backup["contracts"])==1 and len(backup["products"])==1
+    assert backup["contracts"][0]["scheduleHistory"][0]["reason"]=="Kesepakatan uji"
     # Import the same valid backup; reject malformed duplicate without replacing it.
     page.locator("#inImportJson").set_input_files({"name":"restore.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
     expect(page.locator("#toast")).to_contain_text("dipulihkan")
@@ -81,6 +112,7 @@ with sync_playwright() as p:
     expect(page.locator("#detTotalMasuk")).to_contain_text("4.580.000")
     page.locator(".nav-m-btn[data-tab='book']").click()
     expect(page.locator("#contractsList")).to_contain_text("HP Uji")
+    expect(page.locator("#contractsList")).to_contain_text("20 Mar 2026")
     assert page.evaluate("localStorage.getItem('kredithp_pro_v1_data')")=="PRODUCTION_SENTINEL"
     assert not errors,errors
     ctx.close()
@@ -88,6 +120,9 @@ with sync_playwright() as p:
     ctx=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
     page=ctx.new_page()
     legacy={"settings":{"storeName":"MYKA UJI","modalAwal":10000000,"penaltyRate":0},"catalogPrices":[1000000],"contracts":backup["contracts"]}
+    for contract in legacy["contracts"]:
+        contract.pop("scheduleMode",None)
+        contract.pop("scheduleHistory",None)
     page.add_init_script("localStorage.setItem("+json.dumps(KEY)+","+json.dumps(json.dumps(legacy))+");")
     page.goto(URL)
     old=page.evaluate("(k)=>JSON.parse(localStorage.getItem(k+'_pre_v2'))",KEY)
@@ -133,4 +168,4 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
     ctx.close()
     browser.close()
-print("PASS: Chromium mobile viewport calculator, tenor, ledger, payment, export, catalog, buyer view, dark mode, backup/restore, offline and legacy migration.")
+print("PASS: RC3 semi/manual schedule, invalid date rejection, paid lock, revision history, due CSV, PDF preview, persistence; Chromium mobile viewport calculator, tenor, ledger, payment, export, catalog, buyer view, dark mode, backup/restore, offline and legacy migration.")

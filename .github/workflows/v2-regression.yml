@@ -35,7 +35,7 @@ jobs:
       - name: Package tested Android preview
         uses: actions/upload-artifact@v4
         with:
-          name: MYKA-Pro-RC2-isolated-preview
+          name: MYKA-Pro-RC3-isolated-preview
           path: |
             index.html
             manifest.json
@@ -43,5 +43,6 @@ jobs:
             icon-192.png
             icon-512.png
             README.md
+            _headers
           if-no-files-found: error
           retention-days: 14

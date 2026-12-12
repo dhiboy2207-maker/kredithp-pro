@@ -1,4 +1,4 @@
-# MYKA DIGITAL Kredit HP Pro — V2.0 RC2
+# MYKA DIGITAL Kredit HP Pro — V2.0 RC3
 
 Status: kandidat pengujian, bukan Stable. Website produksi tetap pada main sampai semua gate lulus. Backup kode lama: branch backup/pre-v2. Jangan menaruh backup pelanggan dalam repo publik.
 
@@ -35,7 +35,8 @@ Sebelum deployment simpan backup JSON pengguna di perangkat pribadi. Kode produk
 ## Uji HP tanpa mengganggu produksi
 Unduh artefak MYKA-Pro-V2-RC2-preview dari GitHub Actions setelah lulus. Ekstrak di folder Download. Jalankan server lokal hanya pada 127.0.0.1 (mis. Termux dengan Python: python -m http.server 8765 --bind 127.0.0.1 dari folder hasil ekstrak). Buka http://127.0.0.1:8765/ di Chrome Android; origin berbeda dari GitHub Pages. Gunakan data fiktif, jangan unggah data pelanggan ke GitHub. Uji empat tenor, transaksi, pembayaran, PDF/CSV, WA, PIN, instal PWA dan offline. Catat hasil. Hentikan server setelah pengujian. Jangan gunakan RC untuk transaksi nyata.
 
-## Preview hosted (branch preview-rc2 only)
-Static hosting on Render, separate HTTPS origin and dedicated test storage/cache keys. No backend/database. Do not enter real customer data. Do not merge this preview branch into main. Production remains development/v2 for release review.
+## Changelog RC3
+Tiga mode jadwal (otomatis, semi, manual), tanggal akad terpisah, urutan tanggal wajib meningkat, edit kontrak dengan angsuran lunas terkunci, alasan dan riwayat, cetak lampiran akad, CSV jadwal dan laporan periode, simulasi denda sesuai pilihan angsuran. Arus kas tetap berdasarkan pembayaran aktual, bukan tanggal jatuh tempo. Kontrak lama tidak dihitung ulang. Draft tanggal kalkulator hanya selama sesi, jadwal kontrak tersimpan. PIN lokal bukan enkripsi. Uji di preview dengan data fiktif.
 
-[Deploy preview to Render](https://render.com/deploy?repo=https://github.com/dhiboy2207-maker/kredithp-pro/tree/preview-rc2)
+## Cloudflare Pages RC3 update
+Direct Upload the tested RC3 preview artifact ZIP into the EXISTING myka-kredit-pro-rc2 project as a new deployment. No ZIP extraction. Preview keeps RC2's isolated data/theme key intentionally for migration. Its cache changes to RC3. Never merge preview-rc2 into main. Main release comes from development/v2 only.

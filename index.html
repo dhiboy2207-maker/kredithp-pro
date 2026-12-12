@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>MYKA DIGITAL — RC2 PREVIEW (DATA UJI)</title>
+<title>MYKA DIGITAL — RC3 PREVIEW (DATA UJI)</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
   :root {
@@ -456,6 +456,13 @@
   body.dark .topbar {background:#092545;} body.dark .std-input,body.dark .std-select,body.dark .input-wrap,body.dark .choice-btn,body.dark .pill,body.dark .sub-box,body.dark .nav-mobile,body.dark th,body.dark .modal {background:var(--card);color:var(--text);}
   body.dark .btn-primary {background:#1d5fa3;color:white;}
   @media(max-width:420px){#tenorChoices{grid-template-columns:repeat(2,minmax(0,1fr));}.topbar{position:relative;}}
+  .std-input,.std-select {width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;font:inherit;}
+  .schedule-fields {display:grid;gap:10px;margin:10px 0;}
+  .schedule-field {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;}
+  .schedule-field small {display:block;color:var(--muted);}
+  .schedule-field input {min-width:0;}
+  .schedule-error {color:var(--danger);font-size:.83rem;overflow-wrap:anywhere;}
+  @media(max-width:360px){.schedule-field{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -490,7 +497,7 @@
 </nav>
 
 <main class="container">
-<div class="card" role="status" style="border:2px solid #b45309"><strong>VERSI UJI RC2 — BUKAN PRODUKSI</strong><p>Gunakan data fiktif saja. Data versi uji terpisah dari website utama. Jangan masukkan atau impor identitas pelanggan asli.</p></div>
+<div class="card" role="status" style="border:2px solid #b45309"><strong>VERSI UJI RC3 — BUKAN PRODUKSI</strong><p>Gunakan data fiktif saja. Data versi uji terpisah dari website utama. Jangan masukkan atau impor identitas pelanggan asli.</p></div>
 
   <!-- ===================== TAB 1: KALKULATOR ===================== -->
   <section class="tab-panel active" id="tab-calc">
@@ -638,20 +645,26 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="inStartDate">Tanggal Akad / Mulai</label>
+            <label for="inStartDate">Tanggal Akad</label>
             <input type="date" id="inStartDate" class="std-input">
           </div>
         </div>
 
+        <div class="sub-box" id="scheduleSettings"><label for="inScheduleMode">Mode jatuh tempo</label><select class="std-select" id="inScheduleMode"><option value="auto">Otomatis — mengikuti tenor</option><option value="semi">Semi otomatis — pilih tanggal pertama</option><option value="manual">Manual — atur setiap angsuran</option></select>
+          <div id="firstDueWrap" class="hidden"><label for="inFirstDue">Tanggal jatuh tempo pertama</label><input type="date" class="std-input" id="inFirstDue"></div>
+          <div id="manualDueWrap" class="hidden"><div id="manualDueFields" class="schedule-fields"></div><button type="button" id="resetManualDue" class="btn btn-outline btn-sm">Isi ulang jadwal otomatis</button></div>
+          <p id="scheduleError" class="schedule-error" role="alert"></p><p style="font-size:.8rem;color:var(--muted)">Tanggal angsuran harus berurutan naik dan tidak sebelum akad. Nominal tetap.</p>
+        </div>
         <div class="sub-box seller-only">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong style="font-size:0.82rem; color:var(--warn);">Simulasi Denda Telat (<span id="lblPenaltyRate">0,5</span>%/hari)</strong>
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="font-size:0.78rem;">Telat:</span>
-              <input type="number" id="inLateDaysSim" min="0" max="60" value="0" style="width:62px; padding:4px 7px; border:1.5px solid var(--border); border-radius:7px; font-size:0.84rem;">
+              <input type="number" id="inLateDaysSim" min="0" max="3650000" value="0" style="width:76px; padding:4px 7px; border:1.5px solid var(--border); border-radius:7px; font-size:0.84rem;">
               <span style="font-size:0.78rem;">hari</span>
             </div>
           </div>
+          <div class="schedule-fields"><label for="penaltyInst">Simulasi angsuran ke-</label><select id="penaltyInst" class="std-select"></select><button type="button" class="btn btn-outline btn-sm" id="penaltyUseToday">Hitung hari telat sampai hari ini</button></div>
           <div style="font-size:0.8rem; color:var(--text); margin-top:6px; display:flex; justify-content:space-between;">
             <span>Denda / hari: <strong id="resDendaHarian">Rp 8.335</strong></span>
             <span>Total Denda: <strong id="resDendaSim" style="color:var(--danger);">Rp 0</strong></span>
@@ -802,7 +815,7 @@
       </div>
     </div>
 
-    <div class="card"><div class="card-title">Laporan arus kas & pelanggan</div><div class="choice-2"><label>Periode<select id="v2Period" class="std-select"><option value="day">Harian</option><option value="week">7 hari</option><option value="month" selected>Bulanan</option><option value="year">Tahunan</option></select></label><label>Tanggal acuan<input id="v2ReportDate" type="date" class="std-input"></label></div><div id="v2Report"></div><div class="btn-row"><button class="btn btn-outline" id="v2ReportCsv">CSV arus kas</button><button class="btn btn-outline" id="v2ReportPdf">Cetak / PDF</button></div><details><summary>Daftar pelanggan dari kontrak</summary><div id="v2Customers"></div></details></div>
+    <div class="card"><div class="card-title">Laporan arus kas & pelanggan</div><div class="choice-2"><label>Periode<select id="v2Period" class="std-select"><option value="day">Harian</option><option value="week">7 hari</option><option value="month" selected>Bulanan</option><option value="year">Tahunan</option></select></label><label>Tanggal acuan<input id="v2ReportDate" type="date" class="std-input"></label></div><div id="v2Report"></div><div class="btn-row"><button class="btn btn-outline" id="v2ReportCsv">CSV arus kas</button><button class="btn btn-outline" id="v2ReportPdf">Cetak / PDF</button><button class="btn btn-outline" id="v3DueCsv">CSV jadwal jatuh tempo</button></div><details><summary>Daftar pelanggan dari kontrak</summary><div id="v2Customers"></div></details></div>
     <div class="card">
       <div class="card-title">
         <span>Daftar Kontrak & Tracking Cicilan Pelanggan</span>
@@ -878,7 +891,7 @@
   <section class="tab-panel seller-only" id="tab-settings">
     <div class="grid-2">
       <div class="card">
-<div class="card-title">Profil Usaha & Parameter Default</div><label><input id="v2Dark" type="checkbox"> Mode gelap</label><p style="font-size:.8rem;margin:8px 0;">V2.0 RC2 — kandidat uji, belum Stable.</p>
+<div class="card-title">Profil Usaha & Parameter Default</div><label><input id="v2Dark" type="checkbox"> Mode gelap</label><p style="font-size:.8rem;margin:8px 0;">V2.0 RC3 — kandidat uji, belum Stable.</p>
         <div class="form-group">
           <label for="setStoreName">Nama Usaha / Toko</label>
           <input type="text" id="setStoreName" class="std-input" placeholder="Contoh: Kredit HP Amanah">
@@ -1019,6 +1032,7 @@
 </div>
 
 <!-- MODAL BAYAR ANGSURAN -->
+<div class="modal-backdrop" id="modalSchedule"><div class="modal"><div class="card-title">Edit Jadwal Angsuran</div><p id="editScheduleTitle"></p><p style="font-size:.8rem;color:var(--muted)">Angsuran lunas dikunci. Jadwal lama tercantum di setiap baris.</p><div id="editScheduleFields" class="schedule-fields"></div><label for="editScheduleReason">Alasan perubahan (wajib)</label><textarea id="editScheduleReason" class="std-input" maxlength="300" rows="2"></textarea><p id="editScheduleError" class="schedule-error" role="alert"></p><div class="btn-row"><button type="button" class="btn btn-outline" id="cancelScheduleEdit">Batal</button><button type="button" class="btn btn-primary" id="saveScheduleEdit">Simpan Jadwal</button></div></div></div>
 <div class="modal-backdrop" id="modalPay">
   <div class="modal">
     <div class="modal-head">
@@ -1172,6 +1186,30 @@
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
+  }
+
+  function validScheduleDate(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x&&x>='1900-01-01'&&x<='9999-12-31';}
+  function buildDueDates(akad,count,unit,mode,first,manual){
+    if(mode==='manual')return Array.from({length:count},(_,i)=>manual?.[i]??'');
+    if(!validScheduleDate(akad))return Array(count).fill('');
+    if(mode==='semi'&&!validScheduleDate(first))return Array(count).fill('');
+    return Array.from({length:count},(_,i)=>addPeriodDate(mode==='semi'?first:akad,i+(mode==='semi'?0:1),unit));
+  }
+  function scheduleProblem(akad,dates,count){
+    if(!validScheduleDate(akad))return 'Tanggal akad tidak valid.';
+    if(!Array.isArray(dates)||dates.length!==count)return 'Jumlah tanggal harus sesuai tenor.';
+    for(let i=0;i<count;i++){if(!validScheduleDate(dates[i]))return 'Tanggal angsuran ke-'+(i+1)+' belum valid.';if(dates[i]<akad)return 'Tanggal angsuran tidak boleh sebelum akad.';if(i>0&&dates[i]<=dates[i-1])return 'Tanggal angsuran harus berurutan naik dan tidak boleh sama.';}
+    return '';
+  }
+  function reviseSchedule(c,dates,reason,at){
+    const ordered=[...c.installments].sort((a,b)=>a.no-b.no);
+    const error=scheduleProblem(c.startDate,dates,ordered.length);
+    if(error)throw Error(error);
+    if(typeof reason!=='string'||!reason.trim()||reason.trim().length>300)throw Error('Isi alasan perubahan (maks. 300 karakter).');
+    const changes=[];
+    ordered.forEach((i,k)=>{if(i.paid&&dates[k]!==i.dueDate)throw Error('Angsuran lunas tidak boleh diubah.');if(dates[k]!==i.dueDate)changes.push({no:i.no,before:i.dueDate,after:dates[k]});});
+    if(!changes.length)throw Error('Tidak ada perubahan tanggal.');
+    return {...c,scheduleMode:'manual',installments:c.installments.map(i=>({...i,dueDate:dates[i.no-1]})),scheduleHistory:[...(c.scheduleHistory||[]),{at,reason:reason.trim(),changes}]};
   }
 
   function fmtDateID(iso) {
@@ -1343,8 +1381,9 @@
     const money=x=>n(x)&&Number.isSafeInteger(x);
     const optionalText=(x)=>x==null||typeof x==='string';
     const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.parse(x))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
+    const history=x=>x==null||(Array.isArray(x)&&x.every(e=>e&&typeof e.at==='string'&&typeof e.reason==='string'&&e.reason.length<=300&&Array.isArray(e.changes)&&e.changes.every(z=>z&&Number.isInteger(z.no)&&z.no>=1&&z.no<=24&&date(z.before)&&date(z.after))));
     const product=x=>x&&['id','name','brand','model','spec'].every(k=>typeof x[k]==='string')&&n(x.cost)&&n(x.price)&&Number.isInteger(x.stock)&&n(x.stock)&&typeof x.photo==='string'&&(!x.photo||(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo)&&x.photo.length<=280000));
-    return !!(d&&d.settings&&typeof d.settings==='object'&&!Array.isArray(d.settings)&&['storeName','storeWa','storeAddr','syarat'].every(k=>optionalText(d.settings[k]))&&money(d.settings.modalAwal??0)&&n(d.settings.penaltyRate??0)&&(!d.settings.security||(typeof d.settings.security==='object'&&!Array.isArray(d.settings.security)&&['pinHash','recoveryHash','recoveryHint','scope'].every(k=>optionalText(d.settings.security[k]))&&[4,6,undefined].includes(d.settings.security.pinLen)))&&(!d.products||(Array.isArray(d.products)&&d.products.every(product)&&new Set(d.products.map(x=>x.id)).size===d.products.length))&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&money(c.extraFee??0)&&money(c.cashPrice??0)&&['pokok','dp','admin','angsuran'].every(k=>money(c[k]))&&n(c.marginPct)&&['buyerWa','buyerNik','notes'].every(k=>optionalText(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&i.no>=1&&i.no<=c.installments.length&&money(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&money(i.penalty??0))));
+    return !!(d&&d.settings&&typeof d.settings==='object'&&!Array.isArray(d.settings)&&['storeName','storeWa','storeAddr','syarat'].every(k=>optionalText(d.settings[k]))&&money(d.settings.modalAwal??0)&&n(d.settings.penaltyRate??0)&&(!d.settings.security||(typeof d.settings.security==='object'&&!Array.isArray(d.settings.security)&&['pinHash','recoveryHash','recoveryHint','scope'].every(k=>optionalText(d.settings.security[k]))&&[4,6,undefined].includes(d.settings.security.pinLen)))&&(!d.products||(Array.isArray(d.products)&&d.products.every(product)&&new Set(d.products.map(x=>x.id)).size===d.products.length))&&Array.isArray(d.catalogPrices)&&d.catalogPrices.every(n)&&Array.isArray(d.contracts)&&new Set(d.contracts.map(c=>c.id)).size===d.contracts.length&&d.contracts.every(c=>c&&['id','buyerName','deviceName'].every(k=>typeof c[k]==='string')&&date(c.startDate)&&history(c.scheduleHistory)&&[undefined,'auto','semi','manual'].includes(c.scheduleMode)&&money(c.extraFee??0)&&money(c.cashPrice??0)&&['pokok','dp','admin','angsuran'].every(k=>money(c[k]))&&n(c.marginPct)&&['buyerWa','buyerNik','notes'].every(k=>optionalText(c[k]))&&Array.isArray(c.installments)&&c.installments.length>=1&&c.installments.length<=24&&new Set(c.installments.map(i=>i.no)).size===c.installments.length&&c.installments.every(i=>i&&Number.isInteger(i.no)&&date(i.dueDate)&&i.no>=1&&i.no<=c.installments.length&&money(i.amount)&&typeof i.paid==='boolean'&&(!i.paid||date(i.paidDate))&&money(i.penalty??0))));
   }
   function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function saveDB() {
@@ -1367,7 +1406,7 @@
     customAdmin: 100000,
     marginBasis: 'sisa', // sisa | pokok
     roundMode: 'nearest_1000', // nearest_1000 | ceil_1000 | none
-    startDate: todayISO(),
+    startDate: todayISO(), scheduleMode:'auto', firstDue:'',manualDue:[],manualByTenor:{},manualKey:'',
     lateDaysSim: 0
   };
 
@@ -1494,6 +1533,32 @@
     `;
   }
 
+  function calcDueDates(t=getTenorInfo()){return buildDueDates(calcState.startDate,t.count,t.unit,calcState.scheduleMode,calcState.firstDue,calcState.manualDue);}
+  function scheduleField(label,old,date,index,locked=false){
+    const wrap=document.createElement('label');wrap.className='schedule-field';
+    const span=document.createElement('span');span.textContent=label;
+    if(old){const sub=document.createElement('small');sub.textContent='Sebelumnya: '+fmtDateID(old)+(locked?' · Lunas':'');span.append(sub);}
+    const input=document.createElement('input');input.type='date';input.className='std-input';input.value=date;input.dataset.idx=index;input.disabled=locked;
+    wrap.append(span,input);return wrap;
+  }
+  function renderScheduleControls(t){
+    const mode=calcState.scheduleMode;
+    document.getElementById('firstDueWrap').classList.toggle('hidden',mode!=='semi');
+    document.getElementById('manualDueWrap').classList.toggle('hidden',mode!=='manual');
+    const box=document.getElementById('manualDueFields');
+    if(mode==='manual'){
+      const key=t.unit+':'+t.count;
+      if(calcState.manualKey!==key){if(calcState.manualKey)calcState.manualByTenor[calcState.manualKey]=[...calcState.manualDue];calcState.manualDue=calcState.manualByTenor[key]||((!calcState.manualKey&&calcState.manualDue.length===t.count)?calcState.manualDue:buildDueDates(calcState.startDate,t.count,t.unit,'auto'));calcState.manualKey=key;}
+      if(calcState.manualDue.length!==t.count)calcState.manualDue=buildDueDates(calcState.startDate,t.count,t.unit,'auto');
+      if(box.children.length!==t.count){box.textContent='';calcState.manualDue.forEach((d,i)=>box.append(scheduleField('Angsuran '+(i+1),null,d,i)));}
+      box.querySelectorAll('input').forEach((el,i)=>{el.min=calcState.startDate;if(el.value!==calcState.manualDue[i])el.value=calcState.manualDue[i];});
+    }
+    const first=document.getElementById('inFirstDue');first.min=calcState.startDate;if(first.value!==calcState.firstDue)first.value=calcState.firstDue;
+    const problem=scheduleProblem(calcState.startDate,calcDueDates(t),t.count);
+    document.getElementById('scheduleError').textContent=problem;
+    for(const id of ['btnCopyWa','btnPrintAkad','btnOpenSaveModal'])document.getElementById(id).disabled=!!problem;
+  }
+  function checkCalcSchedule(t){const problem=scheduleProblem(calcState.startDate,calcDueDates(t),t.count);if(problem){showToast(problem);return false;}return true;}
   function renderCalc() {
     const res = computeCalc();
     document.getElementById('badgeTenorTop').textContent = res.t.short;
@@ -1526,8 +1591,11 @@
 
     // Penalty sim
     document.getElementById('lblPenaltyRate').textContent = String(db.settings.penaltyRate).replace('.', ',');
-    document.getElementById('resDendaHarian').textContent = fmtRp(res.dendaHarian);
-    document.getElementById('resDendaSim').textContent = fmtRp(res.dendaHarian * (Number(calcState.lateDaysSim) || 0));
+    const penSel=document.getElementById('penaltyInst');const selected=Math.min(res.t.count,Math.max(1,Number(penSel.value)||1));
+    if(penSel.options.length!==res.t.count){penSel.replaceChildren(...Array.from({length:res.t.count},(_,i)=>new Option('Angsuran '+(i+1),String(i+1))));}penSel.value=String(selected);
+    const daily=Math.round(res.payments[selected-1]*Math.max(0,Number(db.settings.penaltyRate)||0)/100);
+    document.getElementById('resDendaHarian').textContent=fmtRp(daily);
+    document.getElementById('resDendaSim').textContent=fmtRp(daily*(Number(calcState.lateDaysSim)||0));
 
     // Composition Bar
     const tot = Math.max(1, res.totalUangMasuk);
@@ -1548,6 +1616,7 @@
     document.getElementById('marginBasisBox').classList.toggle('hidden', res.dp <= 0);
 
     // Schedule Table
+    renderScheduleControls(res.t);const dueDates=calcDueDates(res.t);
     document.getElementById('schedTitle').textContent = `Jadwal Jatuh Tempo Angsuran (${res.t.label})`;
     document.getElementById('schedCountBadge').textContent = `${res.t.count} Periode`;
 
@@ -1568,7 +1637,7 @@
       runBal += res.payments[i-1];
       const justBe = !beDone && runBal >= 0;
       if (justBe) beDone = true;
-      const due = addPeriodDate(calcState.startDate, i, res.t.unit);
+      const due = dueDates[i-1];
       const note = i === res.t.count ? `Angsuran ke-${i} (Lunas)` : (justBe ? `Angsuran ke-${i} (Balik Modal)` : `Angsuran ke-${i}`);
       rowsHtml.push(`
         <tr class="${justBe ? 'be-row' : ''}">
@@ -1644,7 +1713,7 @@
     const proyeksiUntung = (c.dp + c.admin + (c.extraFee||0) + totalTagihanCicilan + totalPenalty) - c.pokok;
     const isLunas = paidCount === totalCount;
     const hasOverdue = c.installments.some(x => !x.paid && x.dueDate < today);
-    const nextUnpaid = c.installments.find(x => !x.paid);
+    const nextUnpaid = [...c.installments].filter(x=>!x.paid).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.no-b.no)[0];
     return {
       paidCount, totalCount, paidCicilan, totalPenalty, sisaTagihan,
       modalKeluar, uangMasukSaatIni, untungTerealisasi, proyeksiUntung,
@@ -1745,7 +1814,10 @@
 
           <div class="inst-grid">${pillsHtml}</div>
 
+          ${c.scheduleHistory?.length?'<details><summary>Riwayat perubahan jadwal ('+c.scheduleHistory.length+')</summary>'+c.scheduleHistory.map(e=>'<p>'+esc(e.at)+' · '+esc(e.reason)+'<br>'+e.changes.map(x=>'Ke-'+x.no+': '+fmtDateID(x.before)+' → '+fmtDateID(x.after)).join('<br>')+'</p>').join('')+'</details>':''}
           <div class="contract-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-action="schedule" data-cid="${esc(c.id)}">Edit Jadwal Angsuran</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="print-schedule" data-cid="${esc(c.id)}">Cetak Jadwal</button>
             <button type="button" class="btn btn-wa btn-sm" data-action="tagih" data-cid="${esc(c.id)}">Tagih WA</button>
             <button type="button" class="btn btn-outline btn-sm" data-action="kuitansi" data-cid="${esc(c.id)}">Cetak Kuitansi</button>
             <button type="button" class="btn btn-outline btn-sm" data-action="copy-kuitansi" data-cid="${esc(c.id)}">Salin Kuitansi WA</button>
@@ -1766,7 +1838,9 @@
         const act = btn.dataset.action;
         const contract = db.contracts.find(x => x.id === cid);
         if (!contract) return;
-        if (act === 'tagih') sendWaReminder(contract);
+        if(act==='schedule')openScheduleEdit(contract);
+        else if(act==='print-schedule')printContractSchedule(contract);
+        else if (act === 'tagih') sendWaReminder(contract);
         else if (act === 'kuitansi') printReceipt(contract);
         else if (act === 'copy-kuitansi') copyReceiptWa(contract);
         else if (act === 'delete') {
@@ -1782,6 +1856,34 @@
     });
   }
 
+  let editingSchedule=null;
+  function openScheduleEdit(c){
+    if(buyerMode||isPinRequiredNow()||storageBlocked)return;
+    if(c.installments.every(i=>i.paid)){showToast('Semua angsuran sudah lunas');return;}
+    editingSchedule={id:c.id,baseline:JSON.stringify(c)};
+    document.getElementById('editScheduleTitle').textContent=c.buyerName+' · '+c.deviceName;
+    const box=document.getElementById('editScheduleFields');box.textContent='';
+    [...c.installments].sort((a,b)=>a.no-b.no).forEach(i=>{const field=scheduleField('Angsuran '+i.no+' · '+fmtRp(i.amount),i.dueDate,i.dueDate,i.no-1,i.paid);field.querySelector('input').min=c.startDate;box.append(field);});
+    document.getElementById('editScheduleReason').value='';document.getElementById('editScheduleError').textContent='';document.getElementById('modalSchedule').classList.add('open');
+  }
+  document.getElementById('cancelScheduleEdit').addEventListener('click',()=>{editingSchedule=null;document.getElementById('modalSchedule').classList.remove('open');});
+  document.getElementById('saveScheduleEdit').addEventListener('click',()=>{
+    if(buyerMode||isPinRequiredNow()||storageBlocked||!editingSchedule||!document.getElementById('modalSchedule').classList.contains('open'))return;
+    const idx=db.contracts.findIndex(c=>c.id===editingSchedule.id),c=db.contracts[idx];
+    const error=document.getElementById('editScheduleError');
+    if(!c||JSON.stringify(c)!==editingSchedule.baseline){error.textContent='Kontrak berubah. Tutup dan buka ulang editor.';return;}
+    const dates=Array.from(document.querySelectorAll('#editScheduleFields input')).map(i=>i.value);
+    try{const next=reviseSchedule(c,dates,document.getElementById('editScheduleReason').value,new Date().toISOString());
+      const changes=next.scheduleHistory.at(-1).changes;
+      if(!confirm('Simpan perubahan?\n'+changes.map(x=>'Ke-'+x.no+': '+fmtDateID(x.before)+' → '+fmtDateID(x.after)).join('\n')))return;
+      db.contracts[idx]=next;if(!saveDB()){db.contracts[idx]=c;return;}editingSchedule=null;document.getElementById('modalSchedule').classList.remove('open');renderBookkeeping();showToast('Jadwal angsuran diperbarui');
+    }catch(e){error.textContent=e.message;}
+  });
+  function printContractSchedule(c){
+    if(buyerMode||isPinRequiredNow())return;
+    const rows=[...c.installments].sort((a,b)=>a.no-b.no).map(i=>'<tr><td>'+i.no+'</td><td>'+fmtDateID(i.dueDate)+'</td><td>'+fmtRp(i.amount)+'</td><td>'+(i.paid?'Lunas '+fmtDateID(i.paidDate):'Belum lunas')+'</td></tr>').join('');
+    document.getElementById('printArea').innerHTML='<h2>Jadwal angsuran terbaru / lampiran akad</h2><p>'+esc(c.id)+' — '+esc(c.buyerName)+' — '+esc(c.deviceName)+'</p><p>Akad '+fmtDateID(c.startDate)+'</p><table><thead><tr><th>Ke</th><th>Jatuh tempo</th><th>Nominal</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>';window.print();
+  }
   // ===================== PAY MODAL =====================
   function openPayModal(cid, instNo) {
     if(buyerMode||isPinRequiredNow())return;
@@ -1880,7 +1982,8 @@
         ? `Nominal: *${fmtRp(lastPaid.amount + (lastPaid.penalty || 0))}*${lastPaid.penalty > 0 ? ' (termasuk denda ' + fmtRp(lastPaid.penalty) + ')' : ''}`
         : `Nominal: *${fmtRp(c.dp + c.admin + (c.extraFee||0))}*`,
       `Progres: ${s.paidCount}/${s.totalCount} angsuran | Sisa: ${fmtRp(s.sisaTagihan)}`,
-      `Status: *${s.isLunas ? 'LUNAS' : 'TERIMA KASIH'}*`
+      `Status: *${s.isLunas ? 'LUNAS' : 'TERIMA KASIH'}*`,
+      `Jatuh tempo berikutnya: ${s.nextUnpaid?fmtDateID(s.nextUnpaid.dueDate):'-'}`
     ];
     copyText(lines.join('\n'), 'Kuitansi WA berhasil disalin!');
   }
@@ -1899,6 +2002,7 @@
         <tr><th>Unit HP</th><td>${esc(c.deviceName)}</td></tr>
         <tr><th>Pembayaran Terakhir</th><td>${lastPaid ? `Angsuran ke-${lastPaid.no} — Tanggal ${fmtDateID(lastPaid.paidDate)}` : `DP + Biaya Admin (${fmtDateID(c.startDate)})`}</td></tr>
         <tr><th>Nominal Diterima</th><td><strong>${lastPaid ? fmtRp(lastPaid.amount + (lastPaid.penalty || 0)) : fmtRp(c.dp + c.admin + (c.extraFee||0))}</strong></td></tr>
+        <tr><th>Jatuh tempo berikutnya</th><td>${s.nextUnpaid?fmtDateID(s.nextUnpaid.dueDate):"-"}</td></tr>
         <tr><th>Progres Cicilan</th><td>${s.paidCount} dari ${s.totalCount} angsuran (${s.isLunas ? 'LUNAS' : 'Sisa Tagihan ' + fmtRp(s.sisaTagihan)})</td></tr>
       </table>
       <div class="sig-grid">
@@ -1910,11 +2014,12 @@
   }
 
   function printAkadFromCalc() {
-    const res = computeCalc();
+    const res = computeCalc();if(!checkCalcSchedule(res.t))return;
+    const dates=calcDueDates(res.t);
     const rate = String(db.settings.penaltyRate).replace('.', ',');
     const schedRows = Array.from({length: res.t.count}, (_, idx) => {
       const i = idx + 1;
-      return `<tr><td>Angsuran ke-${i}</td><td>${fmtDateID(addPeriodDate(calcState.startDate, i, res.t.unit))}</td><td style="text-align:right;">${fmtRp(res.payments[idx])}</td><td>[ &nbsp;&nbsp; ] Lunas</td></tr>`;
+      return `<tr><td>Angsuran ke-${i}</td><td>${fmtDateID(dates[idx])}</td><td style="text-align:right;">${fmtRp(res.payments[idx])}</td><td>[ &nbsp;&nbsp; ] Lunas</td></tr>`;
     }).join('');
 
     const pa = document.getElementById('printArea');
@@ -2215,17 +2320,23 @@
     renderCalc();
   });
   document.getElementById('inStartDate').addEventListener('change', e => {
-    calcState.startDate = e.target.value || todayISO();
+    calcState.startDate = e.target.value;
     renderCalc();
   });
+  document.getElementById('inScheduleMode').addEventListener('change',e=>{const t=getTenorInfo(),old=calcDueDates(t);calcState.scheduleMode=e.target.value;if(e.target.value==='semi'&&!calcState.firstDue)calcState.firstDue=old[0]||addPeriodDate(calcState.startDate,1,t.unit);if(e.target.value==='manual'&&!calcState.manualDue.length)calcState.manualDue=old;renderCalc();});
+  document.getElementById('inFirstDue').addEventListener('change',e=>{calcState.firstDue=e.target.value;renderCalc();});
+  document.getElementById('manualDueFields').addEventListener('change',e=>{if(e.target.matches('input[data-idx]')){calcState.manualDue[Number(e.target.dataset.idx)]=e.target.value;renderCalc();}});
+  document.getElementById('resetManualDue').addEventListener('click',()=>{if(!confirm('Ganti tanggal manual dengan jadwal otomatis?'))return;const t=getTenorInfo();calcState.manualDue=buildDueDates(calcState.startDate,t.count,t.unit,'auto');renderCalc();});
+  document.getElementById('penaltyInst').addEventListener('change',renderCalc);
+  document.getElementById('penaltyUseToday').addEventListener('click',()=>{const t=getTenorInfo();if(!checkCalcSchedule(t))return;const due=calcDueDates(t)[Number(document.getElementById('penaltyInst').value)-1];calcState.lateDaysSim=Math.max(0,Math.floor((Date.parse(todayISO())-Date.parse(due))/86400000));document.getElementById('inLateDaysSim').value=calcState.lateDaysSim;renderCalc();});
   document.getElementById('inLateDaysSim').addEventListener('input', e => {
-    calcState.lateDaysSim = Math.min(60,Math.max(0, parseInt(e.target.value, 10) || 0));
+    calcState.lateDaysSim = Math.min(3650000,Math.max(0, parseInt(e.target.value, 10) || 0));
     renderCalc();
   });
 
   // Calc Actions
   document.getElementById('btnCopyWa').addEventListener('click', () => {
-    const res = computeCalc();
+    const res = computeCalc();if(!checkCalcSchedule(res.t))return;
     const lines = [
       `*SIMULASI KREDIT HP — ${db.settings.storeName.toUpperCase()}*`,
       `Tenor: *${res.t.label}*`,
@@ -2237,6 +2348,7 @@
       `Angsuran terakhir: ${fmtRp(res.last)}`,
       `Biaya tambahan awal: ${fmtRp(res.extraFee)}`,
       `Total pembayaran: ${fmtRp(res.totalUangMasuk)}`,
+      'Jadwal angsuran:',...calcDueDates(res.t).map((d,i)=>'Ke-'+(i+1)+': '+fmtDateID(d)+' — '+fmtRp(res.payments[i])),
       '',
       `Syarat: ${db.settings.syarat}.`
     ];
@@ -2253,7 +2365,7 @@
       }, true);
       return;
     }
-    const res = computeCalc();
+    const res = computeCalc();if(!checkCalcSchedule(res.t))return;
     document.getElementById('savePreviewBox').innerHTML = `
       <strong>Ringkasan Akad:</strong> Pokok ${fmtRp(res.p)} | DP ${fmtRp(res.dp)} | Admin ${fmtRp(res.admin)} |
       <strong>${res.t.count-1}x ${fmtRp(res.angsuran)}/${res.t.per} + terakhir ${fmtRp(res.last)}</strong> (Margin ${res.m}%)
@@ -2274,10 +2386,11 @@
       showToast('Isi Nama Pembeli dan Tipe HP terlebih dahulu');
       return;
     }
-    const res = computeCalc();
+    const res = computeCalc();if(!checkCalcSchedule(res.t))return;
+    const dates=calcDueDates(res.t);
     const installments = Array.from({length: res.t.count}, (_, idx) => ({
       no: idx + 1,
-      dueDate: addPeriodDate(calcState.startDate, idx + 1, res.t.unit),
+      dueDate: dates[idx],
       amount: res.payments[idx],
       paid: false,
       paidDate: '',
@@ -2291,7 +2404,7 @@
       buyerNik: document.getElementById('mBuyerNik').value.trim(),
       deviceName,
       notes: document.getElementById('mNotes').value.trim(),
-      startDate: calcState.startDate,
+      startDate: calcState.startDate,scheduleMode:calcState.scheduleMode,scheduleHistory:[],
       pokok: res.cost,
       cashPrice: res.p, extraFee: res.extraFee,
       dp: res.dp,
@@ -2469,7 +2582,7 @@
 
   document.getElementById('btnExportCsv').addEventListener('click', () => {
     if(buyerMode||isPinRequiredNow())return;
-    const headers = ['ID Kontrak','Tanggal Akad','Nama Pembeli','No WA','Tipe HP','Harga Pokok','DP','Biaya Admin','Margin (%)','Tenor','Angsuran','Terbayar','Sisa Tagihan','Denda Masuk','Proyeksi Untung','Status'];
+    const headers = ['ID Kontrak','Tanggal Akad','Nama Pembeli','No WA','Tipe HP','Harga Pokok','DP','Biaya Admin','Margin (%)','Tenor','Angsuran','Terbayar','Sisa Tagihan','Denda Masuk','Proyeksi Untung','Status','Jatuh Tempo Berikutnya','Jadwal Angsuran (ke: tanggal)','Riwayat Jadwal'];
     const rows = db.contracts.map(c => {
       const s = getContractSummary(c);
       return [
@@ -2477,7 +2590,7 @@
         c.pokok, c.dp, c.admin, c.marginPct,
         `${c.tenorCount} ${c.tenorUnit}`, c.angsuran,
         `${s.paidCount}/${s.totalCount}`, s.sisaTagihan, s.totalPenalty,
-        s.proyeksiUntung, s.isLunas ? 'LUNAS' : (s.hasOverdue ? 'TERLAMBAT' : 'AKTIF')
+        s.proyeksiUntung, s.isLunas ? 'LUNAS' : (s.hasOverdue ? 'TERLAMBAT' : 'AKTIF'),s.nextUnpaid?.dueDate||'',c.installments.map(i=>i.no+': '+i.dueDate).join('; '),JSON.stringify(c.scheduleHistory||[])
       ].map(val => `"${String(typeof val==='string'&&/^[=+@\-\t\r]/.test(val)?"'"+val:val??'').replace(/"/g, '""')}"`).join(',');
     });
     const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -2957,11 +3070,12 @@
     const rows=events.filter(e=>e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
     return {rows,in:rows.reduce((a,b)=>a+b.in,0),out:rows.reduce((a,b)=>a+b.out,0)};
   }
-  function currentReport(){const [from,to]=reportRange(document.getElementById('v2ReportDate').value||todayISO(),document.getElementById('v2Period').value);return {from,to,...cashReport(db.contracts,from,to)};}
+  function dueReport(contracts,from,to){return contracts.flatMap(c=>c.installments.filter(i=>i.dueDate>=from&&i.dueDate<=to).map(i=>({id:c.id,no:i.no,date:i.dueDate,amount:i.amount,paid:i.paid}))).sort((a,b)=>a.date.localeCompare(b.date));}
+  function currentReport(){const [from,to]=reportRange(document.getElementById('v2ReportDate').value||todayISO(),document.getElementById('v2Period').value);return {from,to,...cashReport(db.contracts,from,to),due:dueReport(db.contracts,from,to)};}
   function renderReports(){
     const r=currentReport();const unpaid=db.contracts.reduce((a,c)=>a+Math.max(0,c.pokok-getContractSummary(c).uangMasukSaatIni),0);
     document.getElementById('v2Report').textContent='';
-    const p=document.createElement('p');p.style.margin='10px 0';p.textContent=r.from+' — '+r.to+' | Masuk '+fmtRp(r.in)+' | Keluar '+fmtRp(r.out)+' | Bersih '+fmtRp(r.in-r.out)+' | Modal belum kembali (semua kontrak) '+fmtRp(unpaid);document.getElementById('v2Report').append(p);
+    const p=document.createElement('p');p.style.margin='10px 0';p.textContent=r.from+' — '+r.to+' | Masuk '+fmtRp(r.in)+' | Keluar '+fmtRp(r.out)+' | Bersih '+fmtRp(r.in-r.out)+' | Modal belum kembali (semua kontrak) '+fmtRp(unpaid);document.getElementById('v2Report').append(p);const due=document.createElement('p');due.textContent='Jadwal dalam periode: '+r.due.length+' angsuran; belum dibayar '+fmtRp(r.due.filter(i=>!i.paid).reduce((a,i)=>a+i.amount,0));document.getElementById('v2Report').append(due);
     const cust=new Map();for(const c of db.contracts){const k=JSON.stringify([c.buyerName,c.buyerWa||'']);const v=cust.get(k)||{name:c.buyerName,count:0,due:0};v.count++;v.due+=getContractSummary(c).sisaTagihan;cust.set(k,v);}
     const box=document.getElementById('v2Customers');box.textContent='';for(const c of cust.values()){const p=document.createElement('p');p.textContent=c.name+' · '+c.count+' kontrak · piutang '+fmtRp(c.due);box.append(p);}
   }
@@ -2970,7 +3084,8 @@
   document.getElementById('v2ReportDate').value=todayISO();
   for(const id of ['v2Period','v2ReportDate'])document.getElementById(id).addEventListener('change',renderReports);
   document.getElementById('v2ReportCsv').addEventListener('click',()=>{if(buyerMode||isPinRequiredNow())return;const r=currentReport();downloadText('MYKA_ArusKas_'+r.from+'_'+r.to+'.csv','\uFEFF'+[['Tanggal','Kontrak','Jenis','Masuk','Keluar'],...r.rows.map(x=>[x.date,x.id,x.kind,x.in,x.out])].map(x=>x.map(safeCsv).join(',')).join('\n'),'text/csv;charset=utf-8');});
-  document.getElementById('v2ReportPdf').addEventListener('click',()=>{if(buyerMode||isPinRequiredNow())return;const r=currentReport();document.getElementById('printArea').innerHTML='<h2>Laporan arus kas MYKA</h2><p>'+esc(r.from)+' — '+esc(r.to)+'</p><table><thead><tr><th>Tanggal</th><th>Kontrak</th><th>Jenis</th><th>Masuk</th><th>Keluar</th></tr></thead><tbody>'+r.rows.map(x=>'<tr>'+[x.date,x.id,x.kind,fmtRp(x.in),fmtRp(x.out)].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>Masuk '+fmtRp(r.in)+' | Keluar '+fmtRp(r.out)+' | Bersih '+fmtRp(r.in-r.out)+'</p>';window.print();});
+  document.getElementById('v3DueCsv').addEventListener('click',()=>{if(buyerMode||isPinRequiredNow())return;const r=currentReport();downloadText('MYKA_Jadwal_'+r.from+'_'+r.to+'.csv','\uFEFF'+[['Kontrak','Angsuran','Jatuh tempo','Nominal','Status'],...r.due.map(i=>[i.id,i.no,i.date,i.amount,i.paid?'LUNAS':'BELUM LUNAS'])].map(row=>row.map(safeCsv).join(',')).join('\n'),'text/csv;charset=utf-8');});
+  document.getElementById('v2ReportPdf').addEventListener('click',()=>{if(buyerMode||isPinRequiredNow())return;const r=currentReport();document.getElementById('printArea').innerHTML='<h2>Laporan arus kas MYKA</h2><p>'+esc(r.from)+' — '+esc(r.to)+'</p><table><thead><tr><th>Tanggal</th><th>Kontrak</th><th>Jenis</th><th>Masuk</th><th>Keluar</th></tr></thead><tbody>'+r.rows.map(x=>'<tr>'+[x.date,x.id,x.kind,fmtRp(x.in),fmtRp(x.out)].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>Masuk '+fmtRp(r.in)+' | Keluar '+fmtRp(r.out)+' | Bersih '+fmtRp(r.in-r.out)+'</p><h3>Jadwal jatuh tempo (terpisah dari arus kas aktual)</h3><table><thead><tr><th>Kontrak</th><th>Ke</th><th>Tanggal</th><th>Nominal</th><th>Status</th></tr></thead><tbody>'+r.due.map(i=>'<tr>'+[i.id,i.no,i.date,fmtRp(i.amount),i.paid?'Lunas':'Belum lunas'].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';window.print();});
   let editingProduct=null;
   function clearProduct(){editingProduct=null;for(const id of ['Name','Brand','Model','Spec','Cost','Price','Stock','Photo'])document.getElementById('v2Prod'+id).value='';}
   document.getElementById('v2CancelProduct').addEventListener('click',clearProduct);
