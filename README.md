@@ -40,3 +40,6 @@ Tiga mode jadwal (otomatis, semi, manual), tanggal akad terpisah, urutan tanggal
 
 ## Cloudflare Pages RC3 update
 Direct Upload the tested RC3 preview artifact ZIP into the EXISTING myka-kredit-pro-rc2 project as a new deployment. No ZIP extraction. Preview keeps RC2's isolated data/theme key intentionally for migration. Its cache changes to RC3. Never merge preview-rc2 into main. Main release comes from development/v2 only.
+
+## Release gate / live QA
+The qa/rc3-live branch verifies five deployed assets against the exact RC3 package over HTTPS and runs isolated Chromium regression against Cloudflare. No production changes. For rollback keep backup/pre-v2; export a local backup before switching code or restoring data. Never import real data into preview. Revert production code only after preserving the current data backup; older code may not support RC3 schedule metadata.
