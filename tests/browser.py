@@ -13,6 +13,8 @@ with sync_playwright() as p:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("dialog",lambda d:d.accept())
     page.goto(URL)
+    expect(page).to_have_title("MYKA DIGITAL — Kredit HP Pro V2.0 Stable")
+    assert "VERSI UJI" not in page.locator("body").inner_text()
     page.locator("#inPokok").fill("5000000")
     expect(page.locator("#detTotalMasuk")).to_have_text("Rp 5.700.000")
     expect(page.locator("#resAngsuran")).to_have_text("Rp 1.533.000")
