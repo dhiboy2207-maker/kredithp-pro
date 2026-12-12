@@ -37,7 +37,7 @@ jobs:
       - name: Package tested Android preview
         uses: actions/upload-artifact@v4
         with:
-          name: MYKA-Pro-V2-RC2-preview
+          name: MYKA-Pro-V2-RC3-preview
           path: |
             index.html
             manifest.json

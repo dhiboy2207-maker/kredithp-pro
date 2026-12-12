@@ -11,7 +11,7 @@ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(new Set(ids).size,ids.length);
 for(const match of js.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g))assert(ids.includes(match[1]),match[1]);
 const part=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b));
-const funcs=new Function(part('  function todayISO(','  function fmtDateID(')+'const db={settings:{penaltyRate:0}};'+part('  const tenorSettings=','  function renderSvgCurve(')+part('  function validDB(','  function saveDB(')+part('  function reportRange(','  function currentReport(')+'return {computeCalc,calcState,makeSchedule,finance,addPeriodDate,validDB,esc,cashReport,reportRange};')();
+const funcs=new Function(part('  function todayISO(','  function fmtDateID(')+'const db={settings:{penaltyRate:0}};'+part('  const tenorSettings=','  function renderSvgCurve(')+part('  function validDB(','  function saveDB(')+part('  function reportRange(','  function currentReport(')+'return {computeCalc,calcState,makeSchedule,finance,addPeriodDate,validDB,esc,cashReport,reportRange,buildDueDates,scheduleProblem,reviseSchedule,dueReport};')();
 const {computeCalc,calcState,makeSchedule,finance,addPeriodDate,validDB,esc,cashReport,reportRange}=funcs;
 let checked=0;
 for(let count=2;count<=24;count++)for(const total of [0,1,999,1000,1001,4600000,4200000,1234567])for(const mode of ['none','nearest_1000','ceil_1000']){
@@ -46,3 +46,26 @@ assert(!validDB({settings:{},catalogPrices:[],contracts:[{...c,installments:[{..
 assert.equal(esc('<img onerror=x>'),'&lt;img onerror=x&gt;');
 const report=cashReport([c],'2026-12-01','2026-12-31');assert.equal(report.in,760000);assert.equal(report.out,1000000);assert.equal(report.rows.length,2);
 console.log('PASS: '+checked+' rounding cases; tenor totals, finance, dates, backup validation, report, syntax and static IDs.');
+
+const {buildDueDates,scheduleProblem,reviseSchedule,dueReport}=funcs;
+let scheduleChecks=0;
+for(let count=2;count<=24;count++)for(const unit of ['bulan','minggu'])for(const mode of ['auto','semi','manual']){
+ const manual=Array.from({length:count},(_,i)=>addPeriodDate('2026-12-31',i+1,'minggu'));
+ const d=buildDueDates('2026-12-31',count,unit,mode,'2027-01-31',manual);
+ assert.equal(d.length,count);assert.equal(scheduleProblem('2026-12-31',d,count),'');scheduleChecks++;
+}
+assert.deepEqual(buildDueDates('2023-12-31',3,'bulan','semi','2024-01-31'),['2024-01-31','2024-02-29','2024-03-31']);
+assert.deepEqual(buildDueDates('2026-12-31',2,'minggu','auto'),['2027-01-07','2027-01-14']);
+for(const dates of [['2026-11-30','2027-01-01'],['2026-12-20','2026-12-20'],['2026-12-20','2026-12-19'],['2026-12-20',''],['2026-12-20','2027-02-29']])assert(scheduleProblem('2026-12-01',dates,2));
+const original=JSON.stringify(c);
+const changed=reviseSchedule(c,['2026-12-20','2027-02-05'],'Kesepakatan','2026-12-12T00:00:00.000Z');
+assert.equal(JSON.stringify(c),original);
+assert.deepEqual(changed.installments[0],c.installments[0]);
+assert.equal(changed.installments[1].amount,c.installments[1].amount);
+assert.equal(changed.installments[1].dueDate,'2027-02-05');
+assert.deepEqual(changed.scheduleHistory[0].changes,[{no:2,before:'2027-01-20',after:'2027-02-05'}]);
+assert(validDB({settings:{},catalogPrices:[],contracts:[changed]}));
+assert.equal(dueReport([changed],'2027-02-01','2027-02-28')[0].amount,460000);
+assert.deepEqual(cashReport([changed],'2026-12-01','2026-12-31'),report);
+for(const [dates,reason] of [[['2026-12-21','2027-02-05'],'x'],[['2026-12-20','2027-02-05'],''],[['2026-12-20','2027-01-20'],'x']]){let rejected=false;try{reviseSchedule(c,dates,reason,'2026-12-12T00:00:00Z')}catch(e){rejected=true}assert(rejected);}
+console.log('PASS: '+scheduleChecks+' schedule combinations; leap year, year rollover, invalid dates, locked payments, history and cash-flow invariance.');
