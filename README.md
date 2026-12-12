@@ -43,3 +43,5 @@ Direct Upload the tested RC3 preview artifact ZIP into the EXISTING myka-kredit-
 
 ## Release gate / live QA
 The qa/rc3-live branch verifies five deployed assets against the exact RC3 package over HTTPS and runs isolated Chromium regression against Cloudflare. No production changes. For rollback keep backup/pre-v2; export a local backup before switching code or restoring data. Never import real data into preview. Revert production code only after preserving the current data backup; older code may not support RC3 schedule metadata.
+
+Live QA checkpoint: owner dashboard confirmed a successful new deployment on 2026-12-12; recheck exact deployed assets and isolated browser acceptance before any production release.
