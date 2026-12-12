@@ -1,0 +1,26 @@
+name: RC3 live Cloudflare acceptance
+on:
+  push:
+    branches: ['qa/rc3-live']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify deployed HTTPS and exact RC3 assets
+        run: python tests/live_assets.py
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Live browser acceptance with synthetic isolated data
+        run: |
+          sed 's|http://127.0.0.1:8765/|https://myka-kredit-pro-rc2.pages.dev/|' tests/browser.py > /tmp/myka_live.py
+          python /tmp/myka_live.py
